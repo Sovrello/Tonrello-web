@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #F5F4EF;
+  --bg-surface: #ECEAE2;
+  --bg-elevated: #FBFAF6;
+  --ink-primary: #1E2220;
+  --ink-muted: #5F6661;
+  --accent: #446555;
+  --accent-ink: #FBFAF6;
+  --accent-soft: rgba(68, 101, 85, 0.12);
+  --border-subtle: rgba(30, 34, 32, 0.1);
+  --border-strong: rgba(30, 34, 32, 0.2);
+  --slider-track: rgba(30, 34, 32, 0.16);
+  --shadow-zen: 0 12px 32px -12px rgba(30, 34, 32, 0.12);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0E1113;
+  --bg-surface: #161A1D;
+  --bg-elevated: #1D2226;
+  --ink-primary: #E8E6DF;
+  --ink-muted: #969D99;
+  --accent: #73B0A3;
+  --accent-ink: #0E1113;
+  --accent-soft: rgba(115, 176, 163, 0.15);
+  --border-subtle: rgba(232, 230, 223, 0.09);
+  --border-strong: rgba(232, 230, 223, 0.19);
+  --slider-track: rgba(232, 230, 223, 0.18);
+  --shadow-zen: 0 14px 36px -12px rgba(0, 0, 0, 0.55);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior-y: contain;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    -webkit-tap-highlight-color: transparent;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  h1,
+  h2,
+  .font-serif-zen {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    letter-spacing: -0.015em;
+  }
+
+  button,
+  a,
+  select,
+  summary {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.zen-card {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-zen);
+}
+
+.zen-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.zen-pill {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 120ms ease;
+}
+
+.zen-pill:active {
+  transform: scale(0.98);
+}
+
+/* 44px+ single-thumb accessible slider for iOS, Android, and desktop */
+.zen-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+
+.zen-slider::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--slider-track);
+}
+
+.zen-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 2.5px solid var(--bg-elevated);
+  margin-top: -9.5px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  transition: transform 140ms ease;
+}
+
+.zen-slider:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.zen-slider::-moz-range-track {
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--slider-track);
+}
+
+.zen-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 2.5px solid var(--bg-elevated);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  transition: transform 140ms ease;
+}
+
+.pb-safe-transport {
+  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+}
+
+.safe-bottom-bar {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .zen-pill,
+  .zen-slider::-webkit-slider-thumb {
+    transition: none;
+  }
+}
