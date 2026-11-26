@@ -1,0 +1,48 @@
+name: Build & Verify Tonrello
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Typecheck, Vite build & SEO prerender
+        run: npm run build
+
+      - name: Verify prerendered SEO & PWA output
+        run: |
+          test -f dist/index.html
+          test -f dist/focus/adhd-time-timer/index.html
+          test -f dist/calm/sleep-cycle-calculator/index.html
+          test -f dist/sitemap.xml
+          test -f dist/robots.txt
+          test -f dist/llms.txt
+          test -f dist/worklets/tonrello-synth.worklet.js
+          test -f dist/worklets/hoa3-encoder.worklet.js
+
+      - name: Deploy to Cloudflare Pages (if secrets configured)
+        if: ${{ github.event_name == 'push' && secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=tonrello
