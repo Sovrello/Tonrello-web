@@ -70,23 +70,17 @@ export default defineConfig({
     }),
   ],
   build: {
-    target: 'es2022',
-    minify: 'esbuild',
     sourcemap: false,
-    cssMinify: 'lightningcss',
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) {
-            return 'react-vendor';
-          }
-          if (id.includes('node_modules/omnitone')) {
-            return 'omnitone';
-          }
-          if (id.includes('node_modules/zustand')) {
-            return 'state';
-          }
-          return undefined;
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react-vendor',
+              test: /node_modules[\\/](react|react-dom|scheduler)/,
+              priority: 20,
+            },
+          ],
         },
       },
     },
