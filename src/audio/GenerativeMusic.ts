@@ -1,0 +1,251 @@
+export type MusicScale = 'hirajoshi' | 'pentatonic' | 'lydian' | 'drone';
+
+export interface MusicConfig {
+  enabled: boolean;
+  level: number;
+  scale: MusicScale;
+  pad: boolean;
+  plucks: boolean;
+  bowls: boolean;
+  carrierHz: number;
+}
+
+const SCALES: Record<MusicScale, number[]> = {
+  hirajoshi: [0, 2, 3, 7, 8, 12, 14, 15],
+  pentatonic: [0, 2, 4, 7, 9, 12, 14, 16],
+  lydian: [0, 2, 4, 6, 7, 9, 11, 12],
+  drone: [0, 7, 12, 19],
+};
+
+function midiToHz(baseHz: number, semitones: number): number {
+  return baseHz * Math.pow(2, semitones / 12);
+}
+
+export class GenerativeMusic {
+  private ctx: AudioContext;
+  private busOut: GainNode;
+  private padL: GainNode;
+  private padR: GainNode;
+  private pluckOut: GainNode;
+  private cueOut: GainNode;
+
+  private timerId: number | null = null;
+  private nextEventTime = 0;
+  private nextBowlTime = 0;
+  private padActiveUntil = 0;
+  private step = 0;
+
+  private config: MusicConfig = {
+    enabled: true,
+    level: 0.4,
+    scale: 'hirajoshi',
+    pad: true,
+    plucks: true,
+    bowls: true,
+    carrierHz: 200,
+  };
+
+  constructor(ctx: AudioContext, merger: ChannelMergerNode) {
+    this.ctx = ctx;
+    this.busOut = ctx.createGain();
+    this.busOut.gain.value = 0.4;
+
+    this.padL = ctx.createGain();
+    this.padR = ctx.createGain();
+    this.pluckOut = ctx.createGain();
+    this.cueOut = ctx.createGain();
+
+    this.padL.connect(this.busOut);
+    this.padR.connect(this.busOut);
+    this.pluckOut.connect(this.busOut);
+
+    // Connect spatialized voices directly into ChannelMerger inputs 4..7 (Bus B 3OA)
+    this.padL.connect(merger, 0, 4);
+    this.padR.connect(merger, 0, 5);
+    this.pluckOut.connect(merger, 0, 6);
+    this.cueOut.connect(merger, 0, 7);
+  }
+
+  private getRootHz(): number {
+    let root = this.config.carrierHz;
+    while (root > 240) root *= 0.5;
+    while (root < 110) root *= 2;
+    return root;
+  }
+
+  public update(partial: Partial<MusicConfig>): void {
+    Object.assign(this.config, partial);
+    const now = this.ctx.currentTime;
+    const targetGain = this.config.enabled ? Math.max(0, Math.min(1, this.config.level)) : 0;
+    this.busOut.gain.setTargetAtTime(targetGain, now, 0.25);
+
+    if (this.config.enabled && this.timerId === null) {
+      this.start();
+    } else if (!this.config.enabled && this.timerId !== null) {
+      this.stop();
+    }
+  }
+
+  public start(): void {
+    if (this.timerId !== null) return;
+    const now = this.ctx.currentTime;
+    this.nextEventTime = now + 0.15;
+    this.nextBowlTime = now + 4.0;
+    this.padActiveUntil = 0;
+
+    this.timerId = window.setInterval(() => {
+      if (!this.config.enabled || this.ctx.state !== 'running') return;
+      const horizon = this.ctx.currentTime + 0.12;
+
+      if (this.config.pad && this.ctx.currentTime + 0.5 >= this.padActiveUntil) {
+        this.schedulePadChord(Math.max(this.ctx.currentTime + 0.05, this.padActiveUntil - 2.0));
+      }
+
+      while (this.nextEventTime < horizon) {
+        if (this.config.plucks) {
+          this.schedulePluck(this.nextEventTime);
+        }
+        const beatSec = this.config.scale === 'drone' ? 3.2 : 1.35 + ((this.step % 3) * 0.45);
+        this.nextEventTime += beatSec;
+        this.step += 1;
+      }
+
+      if (this.config.bowls && this.nextBowlTime < horizon) {
+        this.scheduleBowl(this.nextBowlTime, 0.28);
+        this.nextBowlTime += 11.5 + (this.step % 4) * 2.5;
+      }
+    }, 25);
+  }
+
+  public stop(): void {
+    if (this.timerId !== null) {
+      window.clearInterval(this.timerId);
+      this.timerId = null;
+    }
+  }
+
+  private schedulePadChord(startTime: number): void {
+    const dur = 9.0;
+    this.padActiveUntil = startTime + dur;
+    const root = this.getRootHz() * 0.5;
+    const intervals = SCALES[this.config.scale];
+    const fifth = intervals.includes(7) ? 7 : intervals[intervals.length - 1];
+    const voices = [
+      { hz: root, out: this.padL, detune: -3 },
+      { hz: midiToHz(root, fifth), out: this.padR, detune: 3 },
+    ];
+
+    const masterLvl = this.config.level * 0.14;
+    for (const v of voices) {
+      const osc = this.ctx.createOscillator();
+      const lp = this.ctx.createBiquadFilter();
+      const env = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(v.hz, startTime);
+      osc.detune.setValueAtTime(v.detune, startTime);
+
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(520, startTime);
+
+      env.gain.setValueAtTime(0.0001, startTime);
+      env.gain.linearRampToValueAtTime(masterLvl, startTime + 2.8);
+      env.gain.linearRampToValueAtTime(masterLvl * 0.8, startTime + dur - 2.4);
+      env.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+
+      osc.connect(lp).connect(env).connect(v.out);
+      osc.start(startTime);
+      osc.stop(startTime + dur + 0.05);
+    }
+  }
+
+  private schedulePluck(time: number): void {
+    if (Math.random() < 0.22) return; // Breath space between notes
+    const intervals = SCALES[this.config.scale];
+    const degree = intervals[Math.floor(Math.random() * intervals.length)];
+    const hz = midiToHz(this.getRootHz(), degree + (Math.random() < 0.3 ? 12 : 0));
+
+    const osc = this.ctx.createOscillator();
+    const lp = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+    const amp = Math.max(0.01, this.config.level * 0.15);
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(hz, time);
+
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(hz * 4.5, time);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(180, hz * 1.15), time + 1.8);
+
+    env.gain.setValueAtTime(0.0001, time);
+    env.gain.linearRampToValueAtTime(amp, time + 0.014);
+    env.gain.exponentialRampToValueAtTime(0.0001, time + 2.4);
+
+    osc.connect(lp).connect(env).connect(this.pluckOut);
+    osc.start(time);
+    osc.stop(time + 2.45);
+  }
+
+  public scheduleBowl(time = this.ctx.currentTime + 0.03, strength = 0.35): void {
+    const base = this.getRootHz();
+    const partials = [
+      { ratio: 1.0, amp: 1.0, dur: 6.2 },
+      { ratio: 2.756, amp: 0.32, dur: 3.4 },
+      { ratio: 5.404, amp: 0.1, dur: 1.8 },
+    ];
+    for (const p of partials) {
+      const osc = this.ctx.createOscillator();
+      const env = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(base * p.ratio, time);
+      const peak = Math.max(0.001, strength * 0.22 * p.amp);
+      env.gain.setValueAtTime(0.0001, time);
+      env.gain.linearRampToValueAtTime(peak, time + 0.045);
+      env.gain.exponentialRampToValueAtTime(0.0001, time + p.dur);
+      osc.connect(env).connect(this.pluckOut);
+      osc.start(time);
+      osc.stop(time + p.dur + 0.05);
+    }
+  }
+
+  public triggerBreathCue(cue: 'inhale' | 'topoff' | 'hold' | 'exhale'): void {
+    if (this.ctx.state !== 'running') return;
+    const now = this.ctx.currentTime + 0.015;
+    const base = this.getRootHz();
+    const ratio = cue === 'inhale' ? 1.5 : cue === 'topoff' ? 1.875 : cue === 'hold' ? 1.25 : 1.0;
+
+    const osc = this.ctx.createOscillator();
+    const env = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(base * ratio, now);
+    if (cue === 'exhale') {
+      osc.frequency.exponentialRampToValueAtTime(base * 0.75, now + 0.55);
+    }
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.085, now + 0.025);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+    osc.connect(env).connect(this.cueOut);
+    osc.start(now);
+    osc.stop(now + 0.9);
+  }
+
+  public triggerGentleWake(): void {
+    if (this.ctx.state !== 'running') return;
+    const now = this.ctx.currentTime + 0.05;
+    const root = this.getRootHz();
+    const notes = [0, 4, 7, 12];
+    notes.forEach((semi, idx) => {
+      const t = now + idx * 1.4;
+      const osc = this.ctx.createOscillator();
+      const env = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(midiToHz(root, semi), t);
+      const peak = 0.06 + idx * 0.045;
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.linearRampToValueAtTime(peak, t + 0.12);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
+      osc.connect(env).connect(this.cueOut);
+      osc.start(t);
+      osc.stop(t + 3.25);
+    });
+  }
+}

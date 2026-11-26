@@ -1,0 +1,403 @@
+import type { OmnitoneRenderer } from 'omnitone';
+import { GenerativeMusic, type MusicScale } from './GenerativeMusic';
+
+export type EntrainmentMode = 'off' | 'binaural' | 'isochronic' | 'hybrid';
+export type NatureLayer = 'rain' | 'hearth' | 'wind' | 'coast';
+
+export interface EngineSnapshot {
+  masterVolume: number;
+  nightSafe: boolean;
+  ecoSpatial: boolean;
+  mode: EntrainmentMode;
+  carrierHz: number;
+  beatHz: number;
+  entrainmentLevel: number;
+  pinkLevel: number;
+  brownLevel: number;
+  speechShield: number;
+  gamma40: number;
+  tide08: number;
+  nature: Record<NatureLayer, number>;
+  musicEnabled: boolean;
+  musicLevel: number;
+  musicScale: MusicScale;
+  musicPad: boolean;
+  musicPlucks: boolean;
+  musicBowls: boolean;
+}
+
+const NATURE_META: Record<NatureLayer, { mergerCh: number }> = {
+  rain: { mergerCh: 0 },
+  hearth: { mergerCh: 1 },
+  wind: { mergerCh: 2 },
+  coast: { mergerCh: 3 },
+};
+
+class TonrelloEngine {
+  private ctx: AudioContext | null = null;
+  private initPromise: Promise<void> | null = null;
+
+  private synthNode: AudioWorkletNode | null = null;
+  private hoaNode: AudioWorkletNode | null = null;
+  private omnitone: OmnitoneRenderer | null = null;
+  private hoaOrder: 1 | 3 = 3;
+
+  private merger: ChannelMergerNode | null = null;
+  private natureGains: Partial<Record<NatureLayer, GainNode>> = {};
+  private cc0Loaded = new Set<NatureLayer>();
+  private cc0Attempted = new Set<NatureLayer>();
+
+  private nightShelf: BiquadFilterNode | null = null;
+  private masterGain: GainNode | null = null;
+  private music: GenerativeMusic | null = null;
+
+  private wakeLock: WakeLockSentinel | null = null;
+  private running = false;
+  private lastSnapshot: EngineSnapshot | null = null;
+  private listenersSetup = false;
+
+  private createEarlyReflectionsImpulse(ctx: AudioContext): AudioBuffer {
+    const length = Math.floor(ctx.sampleRate * 0.45);
+    const buf = ctx.createBuffer(2, length, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      for (let i = 0; i < length; i++) {
+        const t = i / ctx.sampleRate;
+        const decay = Math.exp(-t * 8.5);
+        data[i] = (Math.random() * 2 - 1) * decay * 0.16;
+      }
+    }
+    // Crisp direct arrival impulse at sample 0 so sound remains natural
+    buf.getChannelData(0)[0] = 0.85;
+    buf.getChannelData(1)[0] = 0.85;
+    return buf;
+  }
+
+  private async ensureInitialized(ecoSpatial: boolean): Promise<void> {
+    if (this.ctx && this.synthNode) return;
+    if (this.initPromise) return this.initPromise;
+
+    this.initPromise = (async () => {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const ctx = new AudioCtx({ latencyHint: 'playback' });
+      this.ctx = ctx;
+
+      await Promise.all([
+        ctx.audioWorklet.addModule('/worklets/tonrello-synth.worklet.js'),
+        ctx.audioWorklet.addModule('/worklets/hoa3-encoder.worklet.js'),
+      ]);
+
+      // Master Chain: Night-Safe Warm Shelf -> Safety Limiter -> Master Gain -> Destination
+      const shelf = ctx.createBiquadFilter();
+      shelf.type = 'lowpass';
+      shelf.frequency.value = 18000;
+      shelf.Q.value = 0.55;
+      this.nightShelf = shelf;
+
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -3;
+      limiter.knee.value = 10;
+      limiter.ratio.value = 8;
+      limiter.attack.value = 0.003;
+      limiter.release.value = 0.15;
+
+      const master = ctx.createGain();
+      master.gain.value = 0;
+      this.masterGain = master;
+
+      shelf.connect(limiter).connect(master).connect(ctx.destination);
+
+      // Bus A & Procedural Nature Node: [2ch Precision Stereo, 4ch Nature Mono]
+      const synth = new AudioWorkletNode(ctx, 'tonrello-synth', {
+        numberOfInputs: 0,
+        numberOfOutputs: 2,
+        outputChannelCount: [2, 4],
+      });
+      this.synthNode = synth;
+
+      // Bus A directly to Master Chain (phase-locked, zero Ambisonics smear)
+      synth.connect(shelf, 0);
+
+      // Bus B Spatial Hub (8 mono channels -> HOA Encoder -> Omnitone -> Early Reflections)
+      const merger = ctx.createChannelMerger(8);
+      this.merger = merger;
+
+      const splitter = ctx.createChannelSplitter(4);
+      synth.connect(splitter, 1);
+
+      (['rain', 'hearth', 'wind', 'coast'] as NatureLayer[]).forEach((layer, idx) => {
+        const procGain = ctx.createGain();
+        procGain.gain.value = 1;
+        this.natureGains[layer] = procGain;
+        splitter.connect(procGain, idx);
+        procGain.connect(merger, 0, NATURE_META[layer].mergerCh);
+      });
+
+      this.music = new GenerativeMusic(ctx, merger);
+
+      this.hoaOrder = ecoSpatial ? 1 : 3;
+      await this.buildSpatialRenderer(this.hoaOrder);
+
+      this.setupLifecycleListeners();
+    })();
+
+    return this.initPromise;
+  }
+
+  private async buildSpatialRenderer(order: 1 | 3): Promise<void> {
+    if (!this.ctx || !this.merger || !this.nightShelf) return;
+
+    this.hoaNode?.disconnect();
+    this.omnitone?.output.disconnect();
+
+    const hoa = new AudioWorkletNode(this.ctx, 'hoa3-encoder', {
+      numberOfInputs: 1,
+      numberOfOutputs: 1,
+      channelCount: 8,
+      channelCountMode: 'explicit',
+      channelInterpretation: 'discrete',
+      outputChannelCount: [order === 1 ? 4 : 16],
+      processorOptions: { order },
+    });
+    this.hoaNode = hoa;
+    this.merger.connect(hoa);
+
+    const drySum = this.ctx.createGain();
+    drySum.gain.value = 0.65;
+
+    const wetConv = this.ctx.createConvolver();
+    wetConv.buffer = this.createEarlyReflectionsImpulse(this.ctx);
+    const wetGain = this.ctx.createGain();
+    wetGain.gain.value = 0.28;
+
+    drySum.connect(this.nightShelf);
+    wetConv.connect(wetGain).connect(this.nightShelf);
+
+    try {
+      const mod = await import('omnitone');
+      const Omnitone = 'default' in mod ? mod.default : mod;
+      const renderer = order === 1
+        ? Omnitone.createFOARenderer(this.ctx)
+        : Omnitone.createHOARenderer(this.ctx, { ambisonicOrder: 3 });
+
+      await renderer.initialize();
+      hoa.connect(renderer.input);
+      renderer.output.connect(drySum);
+      renderer.output.connect(wetConv);
+      this.omnitone = renderer;
+    } catch {
+      // Safe stereo fallback if HRIR initialization fails on restricted devices
+      hoa.connect(drySum);
+    }
+  }
+
+  private async tryLazyLoadCC0(layer: NatureLayer, gainLevel: number): Promise<void> {
+    if (!this.ctx || !this.merger || gainLevel <= 0.01) return;
+    if (this.cc0Loaded.has(layer) || this.cc0Attempted.has(layer)) return;
+    this.cc0Attempted.add(layer);
+
+    const exts = ['webm', 'mp3'];
+    for (const ext of exts) {
+      try {
+        const res = await fetch(`/audio/${layer}.${ext}`);
+        const ctype = res.headers.get('content-type') || '';
+        if (!res.ok || !ctype.startsWith('audio/')) continue;
+
+        const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+
+        const cc0Gain = this.ctx.createGain();
+        cc0Gain.gain.value = 0;
+        src.connect(cc0Gain).connect(this.merger, 0, NATURE_META[layer].mergerCh);
+        src.start();
+
+        const now = this.ctx.currentTime;
+        cc0Gain.gain.setTargetAtTime(gainLevel * 0.72, now, 1.2);
+        const procGain = this.natureGains[layer];
+        if (procGain) procGain.gain.setTargetAtTime(0.08, now, 1.2);
+
+        this.cc0Loaded.add(layer);
+        return;
+      } catch {
+        // Silently keep instant procedural fallback running
+      }
+    }
+  }
+
+  public async start(snapshot: EngineSnapshot): Promise<void> {
+    this.lastSnapshot = snapshot;
+    await this.ensureInitialized(snapshot.ecoSpatial);
+    if (!this.ctx || !this.masterGain) return;
+
+    if (this.ctx.state === 'suspended') {
+      await this.ctx.resume();
+    }
+
+    this.running = true;
+    this.applySnapshot(snapshot);
+    this.masterGain.gain.setTargetAtTime(snapshot.masterVolume, this.ctx.currentTime, 0.22);
+    this.music?.start();
+
+    this.updateMediaSession(true);
+    void this.acquireWakeLock();
+  }
+
+  public pause(): void {
+    this.running = false;
+    if (this.ctx && this.masterGain) {
+      this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.16);
+    }
+    this.music?.stop();
+    this.updateMediaSession(false);
+    this.releaseWakeLock();
+  }
+
+  public applySnapshot(s: EngineSnapshot): void {
+    this.lastSnapshot = s;
+    if (!this.ctx || !this.synthNode) return;
+
+    const now = this.ctx.currentTime;
+
+    if (this.masterGain && this.running) {
+      this.masterGain.gain.setTargetAtTime(s.masterVolume, now, 0.08);
+    }
+
+    if (this.nightShelf) {
+      this.nightShelf.frequency.setTargetAtTime(s.nightSafe ? 2600 : 18000, now, 0.15);
+    }
+
+    const desiredOrder: 1 | 3 = s.ecoSpatial ? 1 : 3;
+    if (desiredOrder !== this.hoaOrder) {
+      this.hoaOrder = desiredOrder;
+      void this.buildSpatialRenderer(desiredOrder);
+    }
+
+    this.synthNode.port.postMessage({
+      type: 'params',
+      payload: {
+        mode: s.mode,
+        carrierHz: s.carrierHz,
+        beatHz: s.beatHz,
+        entrainment: s.entrainmentLevel,
+        pink: s.pinkLevel,
+        brown: s.brownLevel,
+        speechShield: s.speechShield,
+        gamma40: s.gamma40,
+        tide08: s.tide08,
+        rain: s.nature.rain,
+        hearth: s.nature.hearth,
+        wind: s.nature.wind,
+        coast: s.nature.coast,
+      },
+    });
+
+    (['rain', 'hearth', 'wind', 'coast'] as NatureLayer[]).forEach((layer) => {
+      if (s.nature[layer] > 0.01) {
+        void this.tryLazyLoadCC0(layer, s.nature[layer]);
+      }
+    });
+
+    this.music?.update({
+      enabled: s.musicEnabled && this.running,
+      level: s.musicLevel,
+      scale: s.musicScale,
+      pad: s.musicPad,
+      plucks: s.musicPlucks,
+      bowls: s.musicBowls,
+      carrierHz: s.carrierHz,
+    });
+  }
+
+  public startBeatRamp(fromHz: number, toHz: number, durationSec: number): void {
+    this.synthNode?.port.postMessage({
+      type: 'ramp',
+      payload: { fromHz, toHz, durationSec },
+    });
+  }
+
+  public strikeBowl(): void {
+    if (this.ctx?.state === 'running') this.music?.scheduleBowl();
+  }
+
+  public triggerBreathCue(cue: 'inhale' | 'topoff' | 'hold' | 'exhale'): void {
+    if (this.ctx?.state === 'running') this.music?.triggerBreathCue(cue);
+  }
+
+  public triggerGentleWake(): void {
+    if (this.ctx?.state === 'running') this.music?.triggerGentleWake();
+  }
+
+  public fadeOutMaster(durationSec: number): void {
+    if (!this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    this.masterGain.gain.cancelScheduledValues(now);
+    this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+    this.masterGain.gain.linearRampToValueAtTime(0.0001, now + Math.max(1, durationSec));
+  }
+
+  private setupLifecycleListeners(): void {
+    if (this.listenersSetup) return;
+    this.listenersSetup = true;
+
+    const recover = () => {
+      if (this.running && this.ctx && this.ctx.state !== 'running') {
+        void this.ctx.resume();
+      }
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        recover();
+        if (this.running) void this.acquireWakeLock();
+      }
+    });
+
+    if (this.ctx) {
+      this.ctx.onstatechange = () => {
+        if (this.running && this.ctx && (this.ctx.state as string) === 'interrupted') {
+          void this.ctx.resume();
+        }
+      };
+    }
+  }
+
+  private updateMediaSession(playing: boolean): void {
+    if (!('mediaSession' in navigator)) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: 'Tonrello Spatial Studio',
+      artist: 'On-Device 3D Audio & Entrainment',
+      album: 'Soverello · Nelvello Sanctuary',
+    });
+    navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+
+    navigator.mediaSession.setActionHandler('play', () => {
+      if (this.lastSnapshot) void this.start(this.lastSnapshot);
+    });
+    navigator.mediaSession.setActionHandler('pause', () => this.pause());
+    navigator.mediaSession.setActionHandler('stop', () => this.pause());
+  }
+
+  private async acquireWakeLock(): Promise<void> {
+    try {
+      if ('wakeLock' in navigator && !this.wakeLock && document.visibilityState === 'visible') {
+        this.wakeLock = await navigator.wakeLock.request('screen');
+        this.wakeLock.addEventListener('release', () => {
+          this.wakeLock = null;
+        });
+      }
+    } catch {
+      // Silently ignore when battery saver blocks Wake Lock
+    }
+  }
+
+  private releaseWakeLock(): void {
+    if (this.wakeLock) {
+      void this.wakeLock.release();
+      this.wakeLock = null;
+    }
+  }
+}
+
+export const tonrelloEngine = new TonrelloEngine();
