@@ -25,7 +25,6 @@ function midiToHz(baseHz: number, semitones: number): number {
 
 export class GenerativeMusic {
   private ctx: AudioContext;
-  private busOut: GainNode;
   private padL: GainNode;
   private padR: GainNode;
   private pluckOut: GainNode;
@@ -50,17 +49,14 @@ export class GenerativeMusic {
 
   constructor(ctx: AudioContext, merger: ChannelMergerNode) {
     this.ctx = ctx;
-    this.busOut = ctx.createGain();
-    this.busOut.gain.value = 0.4;
-
     this.padL = ctx.createGain();
     this.padR = ctx.createGain();
     this.pluckOut = ctx.createGain();
     this.cueOut = ctx.createGain();
 
-    this.padL.connect(this.busOut);
-    this.padR.connect(this.busOut);
-    this.pluckOut.connect(this.busOut);
+    this.padL.gain.value = 0.4;
+    this.padR.gain.value = 0.4;
+    this.pluckOut.gain.value = 0.4;
 
     this.padL.connect(merger, 0, 4);
     this.padR.connect(merger, 0, 5);
@@ -78,8 +74,11 @@ export class GenerativeMusic {
   public update(partial: Partial<MusicConfig>): void {
     Object.assign(this.config, partial);
     const now = this.ctx.currentTime;
-    const targetGain = this.config.enabled ? Math.max(0, Math.min(1, this.config.level)) : 0;
-    this.busOut.gain.setTargetAtTime(targetGain, now, 0.25);
+    const gain = this.config.enabled ? Math.max(0, Math.min(1, this.config.level)) : 0;
+
+    this.padL.gain.setTargetAtTime(gain, now, 0.22);
+    this.padR.gain.setTargetAtTime(gain, now, 0.22);
+    this.pluckOut.gain.setTargetAtTime(gain, now, 0.22);
 
     if (this.config.enabled && this.timerId === null) {
       this.start();
@@ -140,7 +139,6 @@ export class GenerativeMusic {
       { hz: midiToHz(root, fifth), out: this.padR, detune: 3 },
     ];
 
-    const masterLvl = this.config.level * 0.14;
     for (const v of voices) {
       const osc = this.ctx.createOscillator();
       const lp = this.ctx.createBiquadFilter();
@@ -153,11 +151,16 @@ export class GenerativeMusic {
       lp.frequency.setValueAtTime(520, startTime);
 
       env.gain.setValueAtTime(0.0001, startTime);
-      env.gain.linearRampToValueAtTime(masterLvl, startTime + 2.8);
-      env.gain.linearRampToValueAtTime(masterLvl * 0.8, startTime + dur - 2.4);
+      env.gain.linearRampToValueAtTime(0.16, startTime + 2.8);
+      env.gain.linearRampToValueAtTime(0.125, startTime + dur - 2.4);
       env.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
 
       osc.connect(lp).connect(env).connect(v.out);
+      osc.onended = () => {
+        osc.disconnect();
+        lp.disconnect();
+        env.disconnect();
+      };
       osc.start(startTime);
       osc.stop(startTime + dur + 0.05);
     }
@@ -173,7 +176,6 @@ export class GenerativeMusic {
     const osc = this.ctx.createOscillator();
     const lp = this.ctx.createBiquadFilter();
     const env = this.ctx.createGain();
-    const amp = Math.max(0.01, this.config.level * 0.15);
 
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(hz, time);
@@ -183,16 +185,22 @@ export class GenerativeMusic {
     lp.frequency.exponentialRampToValueAtTime(Math.max(180, hz * 1.15), time + 1.8);
 
     env.gain.setValueAtTime(0.0001, time);
-    env.gain.linearRampToValueAtTime(amp, time + 0.014);
+    env.gain.linearRampToValueAtTime(0.18, time + 0.014);
     env.gain.exponentialRampToValueAtTime(0.0001, time + 2.4);
 
     osc.connect(lp).connect(env).connect(this.pluckOut);
+    osc.onended = () => {
+      osc.disconnect();
+      lp.disconnect();
+      env.disconnect();
+    };
     osc.start(time);
     osc.stop(time + 2.45);
   }
 
-  public scheduleBowl(time = this.ctx.currentTime + 0.03, strength = 0.35): void {
+  public scheduleBowl(time = this.ctx.currentTime + 0.03, strength = 0.35, useCueBus = false): void {
     const base = this.getRootHz();
+    const dest = useCueBus ? this.cueOut : this.pluckOut;
     const partials = [
       { ratio: 1.0, amp: 1.0, dur: 6.2 },
       { ratio: 2.756, amp: 0.32, dur: 3.4 },
@@ -203,11 +211,15 @@ export class GenerativeMusic {
       const env = this.ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(base * p.ratio, time);
-      const peak = Math.max(0.001, strength * 0.22 * p.amp);
+      const peak = Math.max(0.001, strength * 0.24 * p.amp);
       env.gain.setValueAtTime(0.0001, time);
       env.gain.linearRampToValueAtTime(peak, time + 0.045);
       env.gain.exponentialRampToValueAtTime(0.0001, time + p.dur);
-      osc.connect(env).connect(this.pluckOut);
+      osc.connect(env).connect(dest);
+      osc.onended = () => {
+        osc.disconnect();
+        env.disconnect();
+      };
       osc.start(time);
       osc.stop(time + p.dur + 0.05);
     }
@@ -230,6 +242,10 @@ export class GenerativeMusic {
     env.gain.linearRampToValueAtTime(0.085, now + 0.025);
     env.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
     osc.connect(env).connect(this.cueOut);
+    osc.onended = () => {
+      osc.disconnect();
+      env.disconnect();
+    };
     osc.start(now);
     osc.stop(now + 0.9);
   }
@@ -238,18 +254,21 @@ export class GenerativeMusic {
     if (this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime + 0.05;
     const root = this.getRootHz();
-    const notes = [0, 4, 7, 12];
-    notes.forEach((semi, idx) => {
+    [0, 4, 7, 12].forEach((semi, idx) => {
       const t = now + idx * 1.4;
       const osc = this.ctx.createOscillator();
       const env = this.ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(midiToHz(root, semi), t);
-      const peak = 0.06 + idx * 0.045;
+      const peak = 0.07 + idx * 0.045;
       env.gain.setValueAtTime(0.0001, t);
       env.gain.linearRampToValueAtTime(peak, t + 0.12);
       env.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
       osc.connect(env).connect(this.cueOut);
+      osc.onended = () => {
+        osc.disconnect();
+        env.disconnect();
+      };
       osc.start(t);
       osc.stop(t + 3.25);
     });

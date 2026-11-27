@@ -236,7 +236,7 @@ class TonrelloSynthProcessor extends AudioWorkletProcessor {
       if (this.brown > 1) this.brown = 1;
       else if (this.brown < -1) this.brown = -1;
 
-      this.phaseTide += 0.14 * invSr; // Slow ~7s wave envelope modulated cleanly
+      this.phaseTide += 0.18 * invSr; // Calm ~5.5s ocean-like slow-wave swell
       if (this.phaseTide >= 1) this.phaseTide -= 1;
       const tideEnv = 1 - cur.tide08 * (0.38 * (0.5 - 0.5 * this.lutSin(this.phaseTide + 0.25)));
       const brownSig = this.brown * cur.brown * 0.42 * tideEnv;

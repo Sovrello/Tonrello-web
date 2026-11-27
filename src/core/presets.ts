@@ -305,10 +305,10 @@ export const BREATH_PROTOCOLS: BreathProtocol[] = [
 ];
 
 export const POMODORO_PRESETS = [
-  { label: '25 / 5 Pomodoro', min: 25, breakMin: 5 },
-  { label: '50 / 10 Deep Work', min: 50, breakMin: 10 },
-  { label: '90m Ultradian', min: 90, breakMin: 20 },
-  { label: '5m Break', min: 5, breakMin: 0 },
+  { label: '25 / 5 Pomodoro', min: 25 },
+  { label: '50 / 10 Deep Work', min: 50 },
+  { label: '90m Ultradian', min: 90 },
+  { label: '5m Break', min: 5 },
 ];
 
 export const REPLACEMENTS = [

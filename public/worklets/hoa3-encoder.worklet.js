@@ -17,7 +17,8 @@ class Hoa3EncoderProcessor extends AudioWorkletProcessor {
     this.gains = Array.from({ length: 8 }, () => new Float32Array(16));
     this.az = new Float32Array([0, -18, 52, -58, 42, -42, -26, 0]);
     this.el = new Float32Array([55, -22, 10, -4, 18, 18, 22, 30]);
-    this.orbitPhase = 0;
+    this.orbitWind = 0;
+    this.orbitBowl = 0;
     this.livingDrift = true;
 
     for (let s = 0; s < this.numSources; s++) {
@@ -77,21 +78,36 @@ class Hoa3EncoderProcessor extends AudioWorkletProcessor {
     for (let ch = 0; ch < this.outChannels; ch++) {
       output[ch].fill(0);
     }
-
     if (!input || input.length === 0) return true;
 
+    // Independent phase accumulators prevent wrap discontinuity across channels
     if (this.livingDrift) {
-      this.orbitPhase += (nFrames / sampleRate) * 0.035;
-      if (this.orbitPhase >= 1) this.orbitPhase -= 1;
-      const angle = this.orbitPhase * TWO_PI;
-      this.updateCoefficients(2, Math.sin(angle) * 75, 10 + Math.cos(angle) * 8);
-      this.updateCoefficients(6, Math.cos(angle * 0.7) * 48, 22 + Math.sin(angle * 0.7) * 10);
+      const dt = nFrames / sampleRate;
+      this.orbitWind += dt * 0.035;
+      this.orbitBowl += dt * 0.0245;
+      if (this.orbitWind >= 1) this.orbitWind -= 1;
+      if (this.orbitBowl >= 1) this.orbitBowl -= 1;
+
+      const aW = this.orbitWind * TWO_PI;
+      const aB = this.orbitBowl * TWO_PI;
+      this.updateCoefficients(2, Math.sin(aW) * 75, 10 + Math.cos(aW) * 8);
+      this.updateCoefficients(6, Math.cos(aB) * 48, 22 + Math.sin(aB) * 10);
     }
 
     const activeInputs = Math.min(this.numSources, input.length);
     for (let s = 0; s < activeInputs; s++) {
       const src = input[s];
       if (!src || src.length === 0) continue;
+
+      let active = false;
+      for (let i = 0; i < nFrames; i++) {
+        if (src[i] > 1e-6 || src[i] < -1e-6) {
+          active = true;
+          break;
+        }
+      }
+      if (!active) continue;
+
       const g = this.gains[s];
       for (let ch = 0; ch < this.outChannels; ch++) {
         const coeff = g[ch];

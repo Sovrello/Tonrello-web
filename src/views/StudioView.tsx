@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BRAIN_BANDS, REPLACEMENTS, SCENES, WELCOME_CARDS } from '../core/presets';
 import { useTonrelloStore, type EntStrength } from '../core/store';
 import type { EntrainmentMode, NatureLayer } from '../audio/TonrelloEngine';
-import type { MusicScale } from '../audio/GenerativeMusic';
+import type { MusicPace, MusicScale } from '../audio/GenerativeMusic';
 import { M3Slider } from '../components/Ui';
 import { PauseIcon, PlayIcon, TuneIcon } from '../components/Icons';
 import { RouteKnowledge, type RouteEntry } from '../components/RouteKnowledge';
@@ -19,6 +19,12 @@ const SCALES: Array<{ id: MusicScale; label: string }> = [
   { id: 'pentatonic', label: 'Pentatonic' },
   { id: 'lydian', label: 'Lydian' },
   { id: 'drone', label: 'Drone' },
+];
+
+const PACES: Array<{ id: MusicPace; label: string }> = [
+  { id: 'sparse', label: 'Sparse' },
+  { id: 'balanced', label: 'Balanced' },
+  { id: 'flowing', label: 'Flowing' },
 ];
 
 export function StudioView({ route }: { route: RouteEntry }) {
@@ -243,13 +249,22 @@ export function StudioView({ route }: { route: RouteEntry }) {
           <div className="m3-card-tonal p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="m3-h2">3D Nature Space</h2>
-              <button
-                type="button"
-                onClick={() => s.patchAudio({ ecoSpatial: !s.ecoSpatial })}
-                className={`m3-chip min-h-[34px] px-3 text-xs ${s.ecoSpatial ? 'm3-chip-active' : ''}`}
-              >
-                {s.ecoSpatial ? 'Order 1 Eco' : 'Order 3 (16-Ch)'}
-              </button>
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => s.patchAudio({ livingDrift: !s.livingDrift })}
+                  className={`m3-chip min-h-[34px] px-3 text-xs ${s.livingDrift ? 'm3-chip-active' : ''}`}
+                >
+                  {s.livingDrift ? 'Drift On' : 'Static'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => s.patchAudio({ ecoSpatial: !s.ecoSpatial })}
+                  className={`m3-chip min-h-[34px] px-3 text-xs ${s.ecoSpatial ? 'm3-chip-active' : ''}`}
+                >
+                  {s.ecoSpatial ? 'Order 1 Eco' : 'Order 3'}
+                </button>
+              </div>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {ENV_SPACES.map((item) => (
@@ -294,6 +309,20 @@ export function StudioView({ route }: { route: RouteEntry }) {
                 </button>
               ))}
             </div>
+            <div className="flex flex-wrap gap-1.5">
+              {PACES.map((pItem) => (
+                <button
+                  key={pItem.id}
+                  type="button"
+                  onClick={() => s.patchAudio({ musicPace: pItem.id, musicEnabled: true })}
+                  className={`m3-chip min-h-[34px] px-3 text-[11px] ${
+                    s.musicPace === pItem.id && s.musicEnabled ? 'm3-chip-active' : ''
+                  }`}
+                >
+                  {pItem.label}
+                </button>
+              ))}
+            </div>
             <M3Slider
               label="Music Blend"
               value={s.musicLevel}
@@ -306,6 +335,13 @@ export function StudioView({ route }: { route: RouteEntry }) {
             <div className="flex items-center justify-between gap-2">
               <h2 className="m3-h2">Neural Entrainment</h2>
               <div className="flex gap-1">
+                <button
+                  type="button"
+                  onClick={() => s.setMultiMinRamp(!s.multiMinRamp)}
+                  className={`m3-chip min-h-[34px] px-2.5 text-[11px] ${s.multiMinRamp ? 'm3-chip-active' : ''}`}
+                >
+                  Ramp
+                </button>
                 {(['subtle', 'balanced', 'deep'] as EntStrength[]).map((st) => (
                   <button
                     key={st}
@@ -360,18 +396,34 @@ export function StudioView({ route }: { route: RouteEntry }) {
           <div className="m3-card-tonal p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="m3-h2">Spectral Noise Blanket</h2>
-              <button
-                type="button"
-                onClick={() =>
-                  s.patchAudio({
-                    gamma40: s.gamma40 > 0.15 ? 0 : 0.75,
-                    pinkLevel: s.gamma40 > 0.15 ? s.pinkLevel : Math.max(0.45, s.pinkLevel),
-                  })
-                }
-                className={`m3-chip min-h-[34px] px-3 text-xs ${s.gamma40 > 0.15 ? 'm3-chip-active' : ''}`}
-              >
-                40 Hz Focus
-              </button>
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    s.patchAudio({
+                      gamma40: s.gamma40 > 0.15 ? 0 : 0.75,
+                      tide08: 0,
+                      pinkLevel: s.gamma40 > 0.15 ? s.pinkLevel : Math.max(0.45, s.pinkLevel),
+                    })
+                  }
+                  className={`m3-chip min-h-[34px] px-3 text-xs ${s.gamma40 > 0.15 ? 'm3-chip-active' : ''}`}
+                >
+                  40 Hz
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    s.patchAudio({
+                      tide08: s.tide08 > 0.15 ? 0 : 0.65,
+                      gamma40: 0,
+                      brownLevel: s.tide08 > 0.15 ? s.brownLevel : Math.max(0.5, s.brownLevel),
+                    })
+                  }
+                  className={`m3-chip min-h-[34px] px-3 text-xs ${s.tide08 > 0.15 ? 'm3-chip-active' : ''}`}
+                >
+                  Slow Tide
+                </button>
+              </div>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {[

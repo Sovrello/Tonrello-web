@@ -55,6 +55,7 @@ class TonrelloEngine {
   private music: GenerativeMusic | null = null;
 
   private wakeLock: WakeLockSentinel | null = null;
+  private pauseSuspendTimer: number | null = null;
   private running = false;
   private lastSnapshot: EngineSnapshot | null = null;
   private listenersSetup = false;
@@ -70,8 +71,7 @@ class TonrelloEngine {
     for (let ch = 0; ch < 2; ch++) {
       const data = buf.getChannelData(ch);
       for (let i = 0; i < length; i++) {
-        const t = i / ctx.sampleRate;
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-t * 8.5) * 0.16;
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-(i / ctx.sampleRate) * 8.5) * 0.16;
       }
     }
     buf.getChannelData(0)[0] = 0.85;
@@ -223,12 +223,20 @@ class TonrelloEngine {
         this.cc0Loaded.add(layer);
         return;
       } catch {
-        // Keep instant procedural fallback running cleanly
+        // Keep instant procedural synthesis active if optional CC0 asset is absent
       }
     }
   }
 
+  private cancelPendingSuspend(): void {
+    if (this.pauseSuspendTimer !== null) {
+      window.clearTimeout(this.pauseSuspendTimer);
+      this.pauseSuspendTimer = null;
+    }
+  }
+
   public async start(snapshot: EngineSnapshot): Promise<void> {
+    this.cancelPendingSuspend();
     this.lastSnapshot = snapshot;
     await this.ensureInitialized(snapshot.ecoSpatial);
     if (!this.ctx || !this.masterGain) return;
@@ -241,7 +249,7 @@ class TonrelloEngine {
     this.interruptListener?.(false);
     this.applySnapshot(snapshot);
     const targetGain = snapshot.muted ? 0 : snapshot.masterVolume;
-    this.masterGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.22);
+    this.masterGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.2);
     this.music?.start();
 
     this.updateMediaSession(true);
@@ -252,15 +260,23 @@ class TonrelloEngine {
     this.running = false;
     this.interruptListener?.(false);
     if (this.ctx && this.masterGain) {
-      this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.16);
+      this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
     }
     this.music?.stop();
     this.updateMediaSession(false);
     this.releaseWakeLock();
+
+    this.cancelPendingSuspend();
+    this.pauseSuspendTimer = window.setTimeout(() => {
+      if (!this.running && this.ctx?.state === 'running') {
+        void this.ctx.suspend();
+      }
+    }, 380);
   }
 
   public async sleepSuspend(): Promise<void> {
     this.pause();
+    this.cancelPendingSuspend();
     if (this.ctx && this.ctx.state === 'running') {
       await this.ctx.suspend();
     }
@@ -333,8 +349,22 @@ class TonrelloEngine {
     });
   }
 
+  private async runCue(cb: () => void): Promise<void> {
+    this.cancelPendingSuspend();
+    await this.ensureInitialized(this.lastSnapshot?.ecoSpatial ?? false);
+    if (!this.ctx || !this.masterGain) return;
+    if (this.ctx.state !== 'running') {
+      await this.ctx.resume();
+    }
+    if (!this.running && !this.lastSnapshot?.muted) {
+      const vol = Math.max(0.4, this.lastSnapshot?.masterVolume ?? 0.72);
+      this.masterGain.gain.setTargetAtTime(vol, this.ctx.currentTime, 0.04);
+    }
+    cb();
+  }
+
   public strikeBowl(): void {
-    if (this.ctx?.state === 'running') this.music?.scheduleBowl();
+    void this.runCue(() => this.music?.scheduleBowl(undefined, 0.35, true));
   }
 
   public triggerBreathCue(cue: 'inhale' | 'topoff' | 'hold' | 'exhale'): void {
@@ -342,7 +372,7 @@ class TonrelloEngine {
   }
 
   public triggerGentleWake(): void {
-    if (this.ctx?.state === 'running') this.music?.triggerGentleWake();
+    void this.runCue(() => this.music?.triggerGentleWake());
   }
 
   public fadeOutMaster(durationSec: number): void {
@@ -422,7 +452,7 @@ class TonrelloEngine {
         });
       }
     } catch {
-      // Ignore if battery saver blocks Wake Lock
+      // Ignore when OS battery saver denies Wake Lock
     }
   }
 

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const rootDir = process.cwd();
 const distDir = path.join(rootDir, 'dist');
@@ -109,7 +110,7 @@ export function buildRouteBodyShell(route, siteConfig) {
     </main>`;
 }
 
-const isCliRun = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+const isCliRun = Boolean(process.argv[1]) && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
 
 if (isCliRun) {
   const templatePath = path.join(distDir, 'index.html');

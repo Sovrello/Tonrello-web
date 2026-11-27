@@ -38,21 +38,23 @@ export function EnsoRing({
 
   const protocol = BREATH_PROTOCOLS.find((p) => p.id === breathProtocolId) ?? BREATH_PROTOCOLS[0];
   const [breathText, setBreathText] = useState<string>(protocol.steps[0].label);
-  const [breathSub, setBreathSub] = useState<string>(`${protocol.steps[0].sec}s`);
   const circleRef = useRef<SVGCircleElement | null>(null);
+  const subRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
     if (mode !== 'breath') return;
     if (!breathRunning) {
       setBreathText('Ready');
-      setBreathSub(protocol.name);
       if (circleRef.current) circleRef.current.style.transform = 'scale(0.74)';
+      if (subRef.current) subRef.current.textContent = protocol.name;
       return;
     }
 
     let raf = 0;
     let stepIdx = 0;
     let stepStart = performance.now();
+    let lastSub = '';
+
     const triggerCue = (idx: number) => {
       const step = protocol.steps[idx];
       setBreathText(step.label);
@@ -76,7 +78,11 @@ export function EnsoRing({
         if (circleRef.current) {
           circleRef.current.style.transform = `scale(${scale.toFixed(4)})`;
         }
-        setBreathSub(`${Math.max(0.1, step.sec - elapsedSec).toFixed(1)}s`);
+        const nextSub = `${Math.max(0.1, step.sec - elapsedSec).toFixed(1)}s`;
+        if (nextSub !== lastSub && subRef.current) {
+          lastSub = nextSub;
+          subRef.current.textContent = nextSub;
+        }
       }
       raf = window.requestAnimationFrame(frame);
     };
@@ -189,7 +195,7 @@ export function EnsoRing({
               {breathText}
             </span>
             <span className="text-xs text-[var(--md-muted)] mt-1 tabular-nums">
-              {breathSub}
+              <span ref={subRef}>{protocol.name}</span>
               {breathRunning && breathDurationMin > 0 ? ` · ${formatClock(breathRemainingSec)}` : ''}
             </span>
           </>

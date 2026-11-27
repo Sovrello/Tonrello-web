@@ -65,7 +65,6 @@ export interface TonrelloState extends EngineSnapshot {
 
   togglePlay: () => Promise<void>;
   toggleMute: () => void;
-  setAudioInterrupted: (val: boolean) => void;
   resumeInterruptedAudio: () => Promise<void>;
   applyScene: (sceneId: string) => void;
   patchAudio: (partial: Partial<EngineSnapshot>) => void;
@@ -83,7 +82,6 @@ export interface TonrelloState extends EngineSnapshot {
   toggleTimerPause: () => void;
   resetTimer: () => void;
   setBowlIntervalMin: (min: number) => void;
-  clearTimerAlert: () => void;
 
   setBreathProtocol: (id: BreathProtocolId) => void;
   setBreathDurationMin: (min: number) => void;
@@ -328,7 +326,8 @@ export const useTonrelloStore = create<TonrelloState>()(
             document.title = route.title;
           }
           set({ currentPath: clean });
-          if (syncPreset && route?.presetHint) {
+          const AUDIO_SPOKES = new Set(['speech-shield', 'brown-noise', 'gamma-40', 'sleep-calc', 'nsdr-nap']);
+          if (syncPreset && route?.presetHint && (!get().isPlaying || AUDIO_SPOKES.has(route.presetHint))) {
             const mapped = ROUTE_TO_SCENE[route.presetHint];
             if (mapped) get().applyScene(mapped);
             if (route.presetHint === 'nsdr-nap') {
@@ -382,8 +381,6 @@ export const useTonrelloStore = create<TonrelloState>()(
           set((s) => ({ muted: !s.muted }));
           if (get().isPlaying) tonrelloEngine.applySnapshot(toSnapshot(get()));
         },
-
-        setAudioInterrupted: (val) => set({ audioInterrupted: val }),
 
         resumeInterruptedAudio: async () => {
           await tonrelloEngine.recoverInterrupted();
@@ -490,8 +487,6 @@ export const useTonrelloStore = create<TonrelloState>()(
         },
 
         setBowlIntervalMin: (min) => set({ bowlIntervalMin: min }),
-        clearTimerAlert: () => set({ timerAlertText: null }),
-
         setBreathProtocol: (id) => set({ breathProtocol: id }),
         setBreathDurationMin: (min) => set({ breathDurationMin: min, breathRemainingSec: min * 60 }),
 
