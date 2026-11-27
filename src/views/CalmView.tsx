@@ -3,6 +3,7 @@ import { BREATH_PROTOCOLS } from '../core/presets';
 import { useTonrelloStore } from '../core/store';
 import { tonrelloEngine } from '../audio/TonrelloEngine';
 import { EnsoRing } from '../components/EnsoRing';
+import { PauseIcon, PlayIcon } from '../components/Icons';
 import { RouteKnowledge, type RouteEntry } from '../components/RouteKnowledge';
 
 type CalmTab = 'breathe' | 'meditate' | 'nsdr' | 'sleep';
@@ -62,80 +63,70 @@ export function CalmView({ route }: { route: RouteEntry }) {
 
   const startMeditation = (min: number) => {
     if (!s.isPlaying) void s.togglePlay();
-    if (min === 0) {
-      s.resetTimer();
-    } else {
-      s.startTimer('meditation', min, false);
-    }
+    if (min === 0) s.resetTimer();
+    else s.startTimer('meditation', min, false);
   };
 
   const TABS: Array<{ id: CalmTab; label: string }> = [
-    { id: 'breathe', label: 'Breathe (HRV)' },
-    { id: 'meditate', label: 'Meditate Sit' },
-    { id: 'nsdr', label: 'NSDR / 20m Nap' },
-    { id: 'sleep', label: '90-Min Sleep' },
+    { id: 'breathe', label: 'Breathe' },
+    { id: 'meditate', label: 'Meditate' },
+    { id: 'nsdr', label: 'NSDR 20m' },
+    { id: 'sleep', label: 'Sleep Calc' },
   ];
 
   return (
     <div className="space-y-8">
-      <section className="space-y-2.5 max-w-2xl">
-        <p className="text-xs uppercase tracking-[0.16em] text-[var(--accent)] font-medium">
-          0.1 Hz HRV · Cyclic Sighing · Stillness · NSDR · Circadian Sleep
-        </p>
-        <h1 className="text-3xl sm:text-4xl font-normal text-[var(--ink-primary)]">{route.h1}</h1>
-        <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
+      <section className="space-y-2 max-w-2xl">
+        <p className="m3-eyebrow">HRV Breath · Stillness · NSDR · Circadian Sleep</p>
+        <h1 className="m3-h1">{route.h1}</h1>
+        <p className="text-sm sm:text-base text-[var(--md-muted)] leading-relaxed">
           {route.subtitle}
         </p>
       </section>
 
-      {/* Segmented Mode Selector */}
-      <div className="flex flex-wrap gap-2">
+      <div className="m3-seg">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
+            data-active={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={`zen-pill px-5 text-xs sm:text-sm border ${
-              tab === t.id
-                ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent font-medium'
-                : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-            }`}
+            className="m3-seg-item"
           >
             {t.label}
           </button>
         ))}
       </div>
 
-      {/* Mode 1: Breathe (HRV & Cyclic Sighing) */}
+      {/* Mode 1: Breathe */}
       {tab === 'breathe' && (
-        <section className="zen-card rounded-3xl p-5 sm:p-7 grid gap-6 md:grid-cols-[0.9fr_1.1fr] items-center">
-          <div className="flex flex-col items-center gap-4">
+        <section className="relative m3-card p-6 sm:p-8 grid gap-6 md:grid-cols-[0.9fr_1.1fr] items-center overflow-hidden">
+          <div className="m3-ambient-aura" aria-hidden="true" />
+          <div className="relative z-10 flex flex-col items-center gap-4">
             <EnsoRing mode="breath" size={236} />
             <button
               type="button"
+              data-playing={s.breathRunning}
               onClick={() => {
                 if (!s.breathRunning && s.breathAudioCues && !s.isPlaying) void s.togglePlay();
                 s.toggleBreath();
               }}
-              className="zen-pill px-7 bg-[var(--accent)] text-[var(--accent-ink)] text-sm font-medium"
+              aria-label={s.breathRunning ? 'Pause breathing session' : 'Start breathing session'}
+              className="m3-fab"
             >
-              {s.breathRunning ? 'Pause Breath Session' : 'Start Breath Session'}
+              {s.breathRunning ? <PauseIcon className="w-7 h-7" /> : <PlayIcon className="w-7 h-7 ml-0.5" />}
             </button>
           </div>
 
-          <div className="space-y-4">
+          <div className="relative z-10 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lg font-normal">Protocols</h2>
+              <h2 className="m3-h2">Protocols</h2>
               <button
                 type="button"
                 onClick={() => s.setBreathAudioCues(!s.breathAudioCues)}
-                className={`px-3 py-1.5 rounded-full text-xs border ${
-                  s.breathAudioCues
-                    ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)] font-medium'
-                    : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--ink-muted)]'
-                }`}
+                className={`m3-chip min-h-[36px] px-3.5 text-xs ${s.breathAudioCues ? 'm3-chip-active' : ''}`}
               >
-                {s.breathAudioCues ? 'Eyes-Closed Spatial Cues On' : 'Visual Only'}
+                {s.breathAudioCues ? 'Spatial Cues On' : 'Visual Only'}
               </button>
             </div>
 
@@ -145,20 +136,20 @@ export function CalmView({ route }: { route: RouteEntry }) {
                   key={p.id}
                   type="button"
                   onClick={() => s.setBreathProtocol(p.id)}
-                  className={`text-left p-3.5 rounded-2xl border ${
+                  className={`text-left p-3.5 rounded-2xl border transition-colors ${
                     s.breathProtocol === p.id
-                      ? 'bg-[var(--accent-soft)] border-[var(--accent)]'
-                      : 'bg-[var(--bg-surface)] border-[var(--border-subtle)]'
+                      ? 'bg-[var(--md-container)] border-transparent text-[var(--md-on-container)]'
+                      : 'bg-[var(--md-surface)] border-[var(--md-outline)]'
                   }`}
                 >
-                  <span className="text-xs font-medium text-[var(--ink-primary)] block">{p.name}</span>
-                  <span className="text-[11px] text-[var(--ink-muted)]">{p.summary}</span>
+                  <span className="text-xs font-medium block">{p.name}</span>
+                  <span className="text-[11px] opacity-80">{p.summary}</span>
                 </button>
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border-subtle)]">
-              <span className="text-xs text-[var(--ink-muted)] mr-1">Duration:</span>
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--md-outline)]">
+              <span className="text-xs text-[var(--md-muted)] mr-1">Duration:</span>
               {[
                 { label: '2m Reset', min: 2 },
                 { label: '5m Deep', min: 5 },
@@ -168,10 +159,8 @@ export function CalmView({ route }: { route: RouteEntry }) {
                   key={d.label}
                   type="button"
                   onClick={() => s.setBreathDurationMin(d.min)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs border ${
-                    s.breathDurationMin === d.min
-                      ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)] font-medium'
-                      : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--ink-muted)]'
+                  className={`m3-chip min-h-[36px] px-3.5 text-xs ${
+                    s.breathDurationMin === d.min ? 'm3-chip-active' : ''
                   }`}
                 >
                   {d.label}
@@ -182,113 +171,96 @@ export function CalmView({ route }: { route: RouteEntry }) {
         </section>
       )}
 
-      {/* Mode 2: Meditate (Stillness Sit with 15s Warm-up Grace & Clock-Free Arc) */}
+      {/* Mode 2: Meditate */}
       {tab === 'meditate' && (
-        <section className="zen-card rounded-3xl p-5 sm:p-7 grid gap-6 md:grid-cols-[0.9fr_1.1fr] items-center">
-          <div className="flex flex-col items-center gap-4">
+        <section className="relative m3-card p-6 sm:p-8 grid gap-6 md:grid-cols-[0.9fr_1.1fr] items-center overflow-hidden">
+          <div className="m3-ambient-aura" aria-hidden="true" />
+          <div className="relative z-10 flex flex-col items-center gap-4">
             <EnsoRing mode="timer" size={236} hideDigits />
             {s.timerAlertText && (
-              <p className="text-xs px-4 py-1.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
-                {s.timerAlertText}
-              </p>
+              <p className="m3-btn m3-btn-tonal text-xs px-4">{s.timerAlertText}</p>
             )}
           </div>
 
-          <div className="space-y-4">
+          <div className="relative z-10 space-y-4">
             <div className="space-y-1">
-              <h2 className="text-lg font-normal">Unhurried Stillness Sit</h2>
-              <p className="text-xs text-[var(--ink-muted)]">
-                Includes a 15-second warm-up grace period before the opening singing bowl so you can settle comfortably without clock-watching.
+              <h2 className="m3-h2">Unhurried Stillness Sit</h2>
+              <p className="text-xs text-[var(--md-muted)]">
+                Includes a 15-second warm-up grace period before the opening singing bowl so you settle without watching digits.
               </p>
             </div>
 
             <div className="flex flex-wrap gap-2">
               {[10, 15, 20, 30].map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => startMeditation(m)}
-                  className="zen-pill px-5 text-xs bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--ink-primary)] hover:border-[var(--accent)]"
-                >
+                <button key={m} type="button" onClick={() => startMeditation(m)} className="m3-chip">
                   {m}m Sit
                 </button>
               ))}
-              <button
-                type="button"
-                onClick={() => startMeditation(0)}
-                className="zen-pill px-5 text-xs bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--ink-muted)]"
-              >
+              <button type="button" onClick={() => startMeditation(0)} className="m3-chip">
                 Open (No Timer)
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border-subtle)] text-xs text-[var(--ink-muted)]">
-              <span>3D Interval Singing Bowl:</span>
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--md-outline)] text-xs text-[var(--md-muted)]">
+              <span>Interval Bowl:</span>
               {[0, 5, 10].map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => s.setBowlIntervalMin(m)}
-                  className={`px-3 py-1 rounded-full border ${
-                    s.bowlIntervalMin === m
-                      ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)] font-medium'
-                      : 'border-[var(--border-subtle)]'
+                  className={`m3-chip min-h-[34px] px-3 text-xs ${
+                    s.bowlIntervalMin === m ? 'm3-chip-active' : ''
                   }`}
                 >
-                  {m === 0 ? 'End Only' : `Every ${m}m`}
+                  {m === 0 ? 'End Only' : `${m}m`}
                 </button>
               ))}
               <button
                 type="button"
                 onClick={() => tonrelloEngine.strikeBowl()}
-                className="ml-auto text-xs text-[var(--accent)] hover:underline"
+                className="ml-auto text-xs text-[var(--md-primary)] hover:underline"
               >
-                Strike Bowl Now
+                Strike Bowl
               </button>
             </div>
           </div>
         </section>
       )}
 
-      {/* Mode 3: NSDR / 20-Min Coffee Nap */}
+      {/* Mode 3: NSDR / 20m Coffee Nap */}
       {tab === 'nsdr' && (
-        <section className="zen-card rounded-3xl p-5 sm:p-7 grid gap-6 md:grid-cols-[0.9fr_1.1fr] items-center">
-          <div className="flex flex-col items-center gap-4">
+        <section className="relative m3-card p-6 sm:p-8 grid gap-6 md:grid-cols-[0.9fr_1.1fr] items-center overflow-hidden">
+          <div className="m3-ambient-aura" aria-hidden="true" />
+          <div className="relative z-10 flex flex-col items-center gap-4">
             <EnsoRing mode="timer" size={236} />
             {s.timerAlertText && (
-              <p className="text-xs px-4 py-1.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
-                {s.timerAlertText}
-              </p>
+              <p className="m3-btn m3-btn-tonal text-xs px-4">{s.timerAlertText}</p>
             )}
           </div>
 
-          <div className="space-y-4">
+          <div className="relative z-10 space-y-4">
             <div className="space-y-1">
-              <h2 className="text-lg font-normal">20-Minute NSDR &amp; Coffee Nap</h2>
-              <p className="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">
-                Locks strictly to 20:00 descending smoothly from Alpha into restorative Theta (5.5 Hz) without dropping into deep-sleep inertia, finishing with a gradual multi-harmonic Gentle Wake chime.
+              <h2 className="m3-h2">20-Minute NSDR &amp; Coffee Nap</h2>
+              <p className="text-xs sm:text-sm text-[var(--md-muted)] leading-relaxed">
+                Locks strictly to 20:00 descending smoothly into restorative Theta (5.5 Hz) without deep-sleep inertia, ending with a gentle progressive wake chime.
               </p>
             </div>
 
             <div className="flex flex-wrap gap-2.5">
-              <button
-                type="button"
-                onClick={startNsdr}
-                className="zen-pill px-6 bg-[var(--accent)] text-[var(--accent-ink)] text-sm font-medium"
-              >
-                Start 20m NSDR / Coffee Nap
+              <button type="button" onClick={startNsdr} className="m3-btn m3-btn-filled">
+                Start 20m NSDR / Nap
               </button>
               <button
                 type="button"
                 onClick={() => tonrelloEngine.triggerGentleWake()}
-                className="zen-pill px-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs text-[var(--ink-primary)]"
+                className="m3-btn m3-btn-tonal"
               >
-                Preview Gentle Wake Chime
+                Preview Wake Chime
               </button>
               <button
                 type="button"
                 onClick={() => s.toggleVeil(true, 'sleep')}
-                className="zen-pill px-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs text-[var(--ink-muted)]"
+                className="m3-chip"
               >
                 Blackout Veil
               </button>
@@ -297,58 +269,56 @@ export function CalmView({ route }: { route: RouteEntry }) {
         </section>
       )}
 
-      {/* Mode 4: 90-Min Sleep Cycle Calculator + Fade-Out + Blackout Veil */}
+      {/* Mode 4: 90-Min Sleep Cycle Calculator */}
       {tab === 'sleep' && (
-        <section className="zen-card rounded-3xl p-5 sm:p-7 space-y-5">
+        <section className="m3-card p-6 sm:p-7 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-normal">90-Minute Circadian Sleep Cycle Calculator</h2>
-              <p className="text-xs text-[var(--ink-muted)]">
-                Aligns 90-minute cycles with a 14-minute sleep-onset latency buffer and optional 3-minute gradual audio suspend.
+              <h2 className="m3-h2">90-Minute Sleep Cycle Calculator</h2>
+              <p className="text-xs text-[var(--md-muted)]">
+                Aligns 90-minute cycles with a 14-minute sleep-onset buffer and optional 3-minute audio suspend.
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 bg-[var(--bg-surface)] p-1 rounded-full border border-[var(--border-subtle)] self-start">
+            <div className="m3-seg self-start">
               <button
                 type="button"
+                data-active={calcMode === 'wake'}
                 onClick={() => setCalcMode('wake')}
-                className={`px-3.5 py-1.5 rounded-full text-xs ${
-                  calcMode === 'wake' ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-medium' : 'text-[var(--ink-muted)]'
-                }`}
+                className="m3-seg-item"
               >
-                I need to wake at...
+                Wake at...
               </button>
               <button
                 type="button"
+                data-active={calcMode === 'sleep-now'}
                 onClick={() => setCalcMode('sleep-now')}
-                className={`px-3.5 py-1.5 rounded-full text-xs ${
-                  calcMode === 'sleep-now' ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-medium' : 'text-[var(--ink-muted)]'
-                }`}
+                className="m3-seg-item"
               >
-                If I sleep now...
+                Sleep now
               </button>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
             {calcMode === 'wake' && (
-              <label className="flex items-center gap-2 text-xs text-[var(--ink-primary)]">
-                <span>Desired Wake Time</span>
+              <label className="flex items-center gap-2 text-xs text-[var(--md-ink)]">
+                <span>Desired Wake</span>
                 <input
                   type="time"
                   value={targetTime}
                   onChange={(e) => setTargetTime(e.target.value)}
-                  className="min-h-[44px] px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm text-[var(--ink-primary)]"
+                  className="m3-field w-auto"
                 />
               </label>
             )}
 
-            <label className="flex items-center gap-2 text-xs text-[var(--ink-primary)]">
-              <span>Sleep-Onset Buffer</span>
+            <label className="flex items-center gap-2 text-xs text-[var(--md-ink)]">
+              <span>Onset Buffer</span>
               <select
                 value={onsetMin}
                 onChange={(e) => setOnsetMin(parseInt(e.target.value, 10))}
-                className="min-h-[44px] px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm text-[var(--ink-primary)]"
+                className="m3-field w-auto"
               >
                 {[10, 14, 20, 25].map((m) => (
                   <option key={m} value={m}>
@@ -363,38 +333,36 @@ export function CalmView({ route }: { route: RouteEntry }) {
             {cycleWindows.map((win) => (
               <div
                 key={win.cycles}
-                className={`p-3.5 rounded-2xl border ${
+                className={`p-4 rounded-2xl border ${
                   win.recommended
-                    ? 'bg-[var(--accent-soft)] border-[var(--accent)]'
-                    : 'bg-[var(--bg-surface)] border-[var(--border-subtle)]'
+                    ? 'bg-[var(--md-container)] border-transparent text-[var(--md-on-container)]'
+                    : 'bg-[var(--md-surface)] border-[var(--md-outline)] text-[var(--md-ink)]'
                 }`}
               >
-                <span className="text-[11px] uppercase tracking-wider text-[var(--ink-muted)] block">
+                <span className="text-[11px] uppercase tracking-wider opacity-75 block">
                   {win.cycles} cycles · {win.hoursLabel}
                 </span>
-                <span className="font-serif-zen text-xl text-[var(--ink-primary)] mt-0.5 block">
-                  {win.timeStr}
-                </span>
+                <span className="font-serif-zen text-xl mt-0.5 block">{win.timeStr}</span>
               </div>
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-[var(--border-subtle)]">
+          <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-[var(--md-outline)]">
             <button
               type="button"
               onClick={() => beginSleepDescent(45, true)}
-              className="zen-pill px-5 bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-medium"
+              className="m3-btn m3-btn-filled"
             >
-              Begin 45m Alpha → 2 Hz Delta Fade-Out (+ Blackout Veil)
+              Begin 45m Fade-Out (+ Blackout Veil)
             </button>
             {[30, 60, 90].map((min) => (
               <button
                 key={min}
                 type="button"
                 onClick={() => beginSleepDescent(min, false)}
-                className="zen-pill px-4 text-xs bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--ink-primary)]"
+                className="m3-chip"
               >
-                {min}m Fade-Out
+                {min}m Fade
               </button>
             ))}
           </div>

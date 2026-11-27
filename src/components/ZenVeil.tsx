@@ -37,43 +37,33 @@ export function ZenVeil() {
       className={`fixed inset-0 z-50 flex flex-col items-center justify-between px-6 py-10 safe-bottom-bar ${
         isSleepBlackout
           ? 'bg-black text-[#8B918E]'
-          : 'bg-[var(--bg-canvas)] text-[var(--ink-primary)]'
+          : 'bg-[var(--md-bg)] text-[var(--md-ink)]'
       }`}
     >
-      <div className={`text-xs uppercase tracking-[0.2em] ${isSleepBlackout ? 'opacity-45' : 'text-[var(--ink-muted)]'}`}>
+      <div className={`text-xs uppercase tracking-[0.2em] ${isSleepBlackout ? 'opacity-45' : 'text-[var(--md-muted)]'}`}>
         {isSleepBlackout ? clock : `Study Veil · ${clock}`}
       </div>
 
       <div className="flex flex-col items-center gap-6 text-center max-w-md">
         {!isSleepBlackout && intention.trim() && (
-          <p className="font-serif-zen text-xl sm:text-2xl text-[var(--ink-primary)] opacity-90">
-            {intention}
-          </p>
+          <p className="font-serif-zen text-xl sm:text-2xl opacity-90">{intention}</p>
         )}
 
         <EnsoRing
           mode={ensoMode}
           size={248}
-          hideDigits={hideTimerDigits}
+          hideDigits={hideDigits}
           minimalDot={isSleepBlackout && !breathRunning}
         />
       </div>
 
-      <div className={`flex items-center gap-3 ${isSleepBlackout ? 'opacity-50 hover:opacity-100 transition-opacity' : ''}`}>
-        <button
-          type="button"
-          onClick={() => void togglePlay()}
-          className="zen-pill px-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm text-[var(--ink-primary)]"
-        >
+      <div className={`flex items-center gap-3 ${isSleepBlackout ? 'opacity-45 hover:opacity-100 transition-opacity' : ''}`}>
+        <button type="button" onClick={() => void togglePlay()} className="m3-btn m3-btn-tonal">
           {isPlaying ? <PauseIcon /> : <PlayIcon />}
           <span>{isPlaying ? 'Pause' : 'Play'}</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => toggleVeil(false)}
-          className="zen-pill px-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-        >
+        <button type="button" onClick={() => toggleVeil(false)} className="m3-chip">
           Exit Veil (Esc)
         </button>
       </div>

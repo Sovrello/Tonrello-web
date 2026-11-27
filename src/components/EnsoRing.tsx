@@ -88,15 +88,15 @@ export function EnsoRing({
   if (minimalDot) {
     return (
       <div className="flex flex-col items-center gap-3 select-none opacity-45">
-        <span className="w-3.5 h-3.5 rounded-full bg-[var(--accent)] animate-pulse" />
-        <span className="text-[11px] tracking-[0.2em] uppercase text-[var(--ink-muted)]">
+        <span className="w-3.5 h-3.5 rounded-full bg-[var(--md-primary)] animate-pulse" />
+        <span className="text-[11px] tracking-[0.2em] uppercase text-[var(--md-muted)]">
           {breathRunning ? breathText : timerRunning ? formatClock(timerRemainingSec) : 'Stillness'}
         </span>
       </div>
     );
   }
 
-  const radius = 90;
+  const radius = 88;
   const circumference = 2 * Math.PI * radius;
   const ratio = timerTotalSec > 0 ? Math.max(0, Math.min(1, timerRemainingSec / timerTotalSec)) : 0;
   const dashOffset = circumference * (1 - ratio);
@@ -122,8 +122,8 @@ export function EnsoRing({
           cy="110"
           r={radius}
           fill="none"
-          stroke="var(--border-subtle)"
-          strokeWidth={compact ? 10 : 12}
+          stroke="var(--md-surface-high)"
+          strokeWidth={compact ? 11 : 14}
         />
 
         {mode === 'timer' ? (
@@ -132,8 +132,8 @@ export function EnsoRing({
             cy="110"
             r={radius}
             fill="none"
-            stroke="var(--accent)"
-            strokeWidth={compact ? 10 : 12}
+            stroke="var(--md-primary)"
+            strokeWidth={compact ? 11 : 14}
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={dashOffset}
@@ -146,9 +146,9 @@ export function EnsoRing({
             cx="110"
             cy="110"
             r={radius}
-            fill="var(--accent-soft)"
-            stroke="var(--accent)"
-            strokeWidth={compact ? 9 : 11}
+            fill="var(--md-container)"
+            stroke="var(--md-primary)"
+            strokeWidth={compact ? 10 : 12}
             strokeLinecap="round"
             strokeDasharray={`${circumference * 0.88} ${circumference * 0.12}`}
             style={{
@@ -163,32 +163,32 @@ export function EnsoRing({
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
         {mode === 'timer' ? (
           <>
-            <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)] font-medium">
+            <span className="m3-eyebrow text-[10px]">
               {timerWarmupSec > 0 ? 'Settle In' : kindLabel}
             </span>
             {timerWarmupSec > 0 ? (
-              <span className="font-serif-zen text-3xl sm:text-4xl font-normal tabular-nums mt-1 text-[var(--accent)]">
+              <span className="font-serif-zen text-4xl font-normal tabular-nums mt-1 text-[var(--md-primary)]">
                 {timerWarmupSec}s
               </span>
             ) : !hideDigits ? (
-              <span className="font-serif-zen text-4xl sm:text-[2.6rem] font-normal tabular-nums mt-1 text-[var(--ink-primary)]">
+              <span className="font-serif-zen text-4xl sm:text-[2.6rem] font-normal tabular-nums mt-1 text-[var(--md-ink)]">
                 {formatClock(timerRemainingSec)}
               </span>
             ) : (
-              <span className="font-serif-zen text-xl text-[var(--ink-primary)] mt-1">
+              <span className="font-serif-zen text-xl text-[var(--md-ink)] mt-1">
                 {Math.ceil(timerRemainingSec / 60)}m left
               </span>
             )}
-            <span className="text-xs text-[var(--ink-muted)] mt-1">
+            <span className="text-xs text-[var(--md-muted)] mt-1">
               {timerRunning ? (timerWarmupSec > 0 ? 'Opening bell soon' : 'In flow') : 'Paused'}
             </span>
           </>
         ) : (
           <>
-            <span className="font-serif-zen text-2xl sm:text-3xl text-[var(--ink-primary)]">
+            <span className="font-serif-zen text-2xl sm:text-3xl text-[var(--md-ink)]">
               {breathText}
             </span>
-            <span className="text-xs text-[var(--ink-muted)] mt-1 tabular-nums">
+            <span className="text-xs text-[var(--md-muted)] mt-1 tabular-nums">
               {breathSub}
               {breathRunning && breathDurationMin > 0 ? ` · ${formatClock(breathRemainingSec)}` : ''}
             </span>

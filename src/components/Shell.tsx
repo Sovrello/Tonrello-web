@@ -13,11 +13,7 @@ import {
   VolumeIcon,
 } from './Icons';
 
-interface ShellProps {
-  children: ReactNode;
-}
-
-export function Shell({ children }: ShellProps) {
+export function Shell({ children }: { children: ReactNode }) {
   const theme = useTonrelloStore((s) => s.theme);
   const toggleTheme = useTonrelloStore((s) => s.toggleTheme);
   const currentPath = useTonrelloStore((s) => s.currentPath);
@@ -29,7 +25,6 @@ export function Shell({ children }: ShellProps) {
   const audioInterrupted = useTonrelloStore((s) => s.audioInterrupted);
   const resumeInterruptedAudio = useTonrelloStore((s) => s.resumeInterruptedAudio);
   const activeSceneId = useTonrelloStore((s) => s.activeSceneId);
-  const masterVolume = useTonrelloStore((s) => s.masterVolume);
   const nightSafe = useTonrelloStore((s) => s.nightSafe);
   const patchAudio = useTonrelloStore((s) => s.patchAudio);
   const veilOpen = useTonrelloStore((s) => s.veilOpen);
@@ -40,7 +35,6 @@ export function Shell({ children }: ShellProps) {
   const toggleBreath = useTonrelloStore((s) => s.toggleBreath);
   const setScratchpadOpen = useTonrelloStore((s) => s.setScratchpadOpen);
 
-  // Unified Desktop Keyboard Shortcut Suite (disabled inside text inputs)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -61,11 +55,8 @@ export function Shell({ children }: ShellProps) {
       } else if (key === 'f') {
         e.preventDefault();
         try {
-          if (document.fullscreenElement) {
-            void document.exitFullscreen();
-          } else {
-            void document.documentElement.requestFullscreen();
-          }
+          if (document.fullscreenElement) void document.exitFullscreen();
+          else void document.documentElement.requestFullscreen();
         } catch {
           // Ignore unsupported fullscreen environments
         }
@@ -104,16 +95,16 @@ export function Shell({ children }: ShellProps) {
 
   return (
     <div className="min-h-dvh flex flex-col">
-      {/* Slim Top Navigation Bar */}
-      <header className="sticky top-0 z-30 backdrop-blur-md bg-[color-mix(in_srgb,var(--bg-canvas)_86%,transparent)] border-b border-[var(--border-subtle)]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      {/* Slim Material You Header */}
+      <header className="sticky top-0 z-30 backdrop-blur-lg bg-[color-mix(in_srgb,var(--md-bg)_84%,transparent)]">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <a
             href="/"
             onClick={(e) => {
               e.preventDefault();
               navigate('/', true);
             }}
-            className="inline-flex items-center gap-2 text-[var(--ink-primary)] no-underline shrink-0"
+            className="inline-flex items-center gap-2 text-[var(--md-ink)] no-underline shrink-0"
           >
             <svg viewBox="0 0 36 36" className="w-7 h-7" aria-hidden="true">
               <circle
@@ -121,31 +112,28 @@ export function Shell({ children }: ShellProps) {
                 cy="18"
                 r="13"
                 fill="none"
-                stroke="var(--accent)"
-                strokeWidth="3.2"
+                stroke="var(--md-primary)"
+                strokeWidth="3.4"
                 strokeLinecap="round"
                 strokeDasharray="71 12"
                 transform="rotate(38 18 18)"
               />
-              <circle cx="18" cy="18" r="2.1" fill="var(--ink-primary)" opacity="0.85" />
+              <circle cx="18" cy="18" r="2.1" fill="var(--md-ink)" opacity="0.85" />
             </svg>
             <span className="font-serif-zen text-lg tracking-tight">Tonrello</span>
           </a>
 
-          <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-1.5 bg-[var(--bg-surface)] p-1 rounded-full border border-[var(--border-subtle)]">
+          <nav aria-label="Primary" className="m3-seg">
             {navItems.map((item) => (
               <a
                 key={item.path}
                 href={item.path}
+                data-active={item.active}
                 onClick={(e) => {
                   e.preventDefault();
                   navigate(item.path, true);
                 }}
-                className={`px-3 sm:px-4 py-1.5 text-xs sm:text-sm rounded-full no-underline transition-colors ${
-                  item.active
-                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-medium'
-                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-                }`}
+                className="m3-seg-item"
               >
                 {item.label}
               </a>
@@ -157,26 +145,17 @@ export function Shell({ children }: ShellProps) {
               href={routesConfig.docsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              title="Open Tonrello Science & DSP Docs"
-              className="hidden md:inline-flex zen-pill px-3 text-xs bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] no-underline"
+              title="Tonrello Science & DSP Docs"
+              className="hidden md:inline-flex m3-chip px-3.5 text-xs"
             >
-              Docs <ExternalIcon className="w-3 h-3" />
+              Docs <ExternalIcon className="w-3.5 h-3.5" />
             </a>
-            <button
-              type="button"
-              onClick={() => toggleVeil(true)}
-              title="Zen Veil (H)"
-              className="zen-pill px-3 text-xs bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
-            >
-              <VeilIcon />
-              <span className="hidden sm:inline">Veil</span>
-            </button>
             <button
               type="button"
               onClick={toggleTheme}
               title="Switch Theme (L)"
               aria-label={theme === 'dark' ? 'Switch to Washi Light theme' : 'Switch to Sumi Dark theme'}
-              className="zen-pill w-11 px-0 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+              className="m3-chip w-11 px-0"
             >
               {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
             </button>
@@ -185,23 +164,24 @@ export function Shell({ children }: ShellProps) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-safe-transport">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-safe-dock">
         {children}
 
-        <footer className="mt-14 pt-8 border-t border-[var(--border-subtle)] text-xs text-[var(--ink-muted)] space-y-5">
+        {/* Quiet Ecosystem & Route Directory Footer */}
+        <footer className="mt-16 pt-8 border-t border-[var(--md-outline)] text-xs text-[var(--md-muted)] space-y-5">
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <p className="font-medium text-[var(--ink-primary)] mb-1">Tonrello Ecosystem</p>
-              <p>100% on-device Web Audio sanctuary. Zero logins, zero ads, zero trackers, free forever.</p>
+              <p className="font-medium text-[var(--md-ink)] mb-1">Tonrello Ecosystem</p>
+              <p>100% on-device Web Audio. Zero accounts, zero ads, zero trackers, free forever.</p>
             </div>
             <div>
-              <p className="font-medium text-[var(--ink-primary)] mb-1">Long-Form Spatial Channels</p>
+              <p className="font-medium text-[var(--md-ink)] mb-1">Long-Form Spatial Channels</p>
               <div className="flex flex-wrap gap-3">
                 <a
                   href={routesConfig.channels.soverello.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
+                  className="inline-flex items-center gap-1 text-[var(--md-primary)] hover:underline"
                 >
                   Soverello Focus <ExternalIcon className="w-3 h-3" />
                 </a>
@@ -209,20 +189,20 @@ export function Shell({ children }: ShellProps) {
                   href={routesConfig.channels.nelvello.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
+                  className="inline-flex items-center gap-1 text-[var(--md-primary)] hover:underline"
                 >
                   Nelvello Sleep <ExternalIcon className="w-3 h-3" />
                 </a>
               </div>
             </div>
             <div>
-              <p className="font-medium text-[var(--ink-primary)] mb-1">Shortcuts &amp; Science Docs</p>
+              <p className="font-medium text-[var(--md-ink)] mb-1">Shortcuts &amp; Science Docs</p>
               <p className="mb-1">Space Play · H Veil · F Fullscreen · L Theme · M Mute · B Breath</p>
               <a
                 href={routesConfig.docsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
+                className="inline-flex items-center gap-1 text-[var(--md-primary)] hover:underline"
               >
                 tonrello.github.io <ExternalIcon className="w-3 h-3" />
               </a>
@@ -238,8 +218,8 @@ export function Shell({ children }: ShellProps) {
                   e.preventDefault();
                   navigate(r.path, true);
                 }}
-                className={`no-underline hover:text-[var(--ink-primary)] ${
-                  currentPath === r.path ? 'text-[var(--accent)] font-medium' : 'text-[var(--ink-muted)]'
+                className={`no-underline hover:text-[var(--md-ink)] ${
+                  currentPath === r.path ? 'text-[var(--md-primary)] font-medium' : 'text-[var(--md-muted)]'
                 }`}
               >
                 {r.h1}
@@ -249,90 +229,76 @@ export function Shell({ children }: ShellProps) {
         </footer>
       </main>
 
-      {/* Calm One-Tap Audio Interruption Recovery Bar (iOS/Android after phone calls) */}
+      {/* Calm Audio Interruption Recovery Bar */}
       {audioInterrupted && (
-        <div className="fixed bottom-20 inset-x-0 z-40 flex justify-center px-4">
+        <div className="fixed bottom-24 inset-x-0 z-40 flex justify-center px-4">
           <button
             type="button"
             onClick={() => void resumeInterruptedAudio()}
-            className="zen-pill px-5 bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-medium shadow-lg"
+            className="m3-btn m3-btn-filled shadow-lg text-xs"
           >
             Audio paused by device — Tap to resume smoothly
           </button>
         </div>
       )}
 
-      {/* Persistent Single-Thumb Mobile & Desktop Transport Bar */}
+      {/* Clean Floating Material You Pill Dock */}
       <aside
         aria-label="Audio transport"
-        className="fixed bottom-0 inset-x-0 z-40 safe-bottom-bar pt-2.5 px-3 sm:px-6 backdrop-blur-xl bg-[color-mix(in_srgb,var(--bg-elevated)_92%,transparent)] border-t border-[var(--border-subtle)]"
+        className="fixed bottom-0 sm:bottom-4 inset-x-0 z-40 px-3 sm:px-6 safe-bottom-bar pointer-events-none"
       >
-        <div className="max-w-5xl mx-auto flex items-center gap-2.5 sm:gap-4">
+        <div className="pointer-events-auto max-w-xl mx-auto rounded-full px-2.5 py-2 backdrop-blur-xl bg-[color-mix(in_srgb,var(--md-surface-card)_92%,transparent)] border border-[var(--md-outline)] shadow-[var(--md-shadow)] flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => void togglePlay()}
             aria-label={isPlaying ? 'Pause audio studio' : 'Play audio studio'}
-            className="zen-pill px-4 sm:px-5 bg-[var(--accent)] text-[var(--accent-ink)] font-medium text-sm shrink-0 shadow-sm"
+            className="m3-btn m3-btn-filled px-4 sm:px-5 shrink-0"
           >
-            {isPlaying ? <PauseIcon /> : <PlayIcon />}
+            {isPlaying ? <PauseIcon className="w-4 h-4" /> : <PlayIcon className="w-4 h-4" />}
             <span>{isPlaying ? 'Pause' : 'Play'}</span>
           </button>
 
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span
-                className={`w-2 h-2 rounded-full shrink-0 ${
-                  isPlaying ? 'bg-[var(--accent)] animate-pulse' : 'bg-[var(--ink-muted)]/40'
-                }`}
-              />
-              <span className="text-xs sm:text-sm font-medium text-[var(--ink-primary)] truncate tabular-nums">
-                {statusText}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <button
-                type="button"
-                onClick={toggleMute}
-                aria-label={muted ? 'Unmute master volume' : 'Mute master volume'}
-                title="Mute / Unmute (M)"
-                className={`p-1 rounded ${muted ? 'text-[var(--accent)]' : 'text-[var(--ink-muted)]'}`}
-              >
-                <VolumeIcon className="w-3.5 h-3.5" />
-              </button>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.01}
-                value={muted ? 0 : masterVolume}
-                onChange={(e) => patchAudio({ masterVolume: parseFloat(e.target.value), muted: false })}
-                aria-label="Master volume"
-                className="zen-slider max-w-[9.5rem] sm:max-w-[13rem]"
-              />
-            </div>
+          <div className="min-w-0 flex-1 flex items-center gap-2 px-1">
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 ${
+                isPlaying ? 'bg-[var(--md-primary)] animate-pulse' : 'bg-[var(--md-muted)]/40'
+              }`}
+            />
+            <span className="text-xs sm:text-sm font-medium text-[var(--md-ink)] truncate tabular-nums">
+              {statusText}
+            </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => patchAudio({ nightSafe: !nightSafe })}
-            className={`zen-pill px-3 text-xs border shrink-0 ${
-              nightSafe
-                ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)] font-medium'
-                : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--ink-muted)]'
-            }`}
-          >
-            Night Warm
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={muted ? 'Unmute audio' : 'Mute audio'}
+              title="Mute / Unmute (M)"
+              className={`m3-chip w-11 px-0 ${muted ? 'm3-chip-active' : ''}`}
+            >
+              <VolumeIcon />
+            </button>
 
-          <button
-            type="button"
-            onClick={() => toggleVeil(true)}
-            aria-label="Enter Zen Veil"
-            title="Zen Veil (H)"
-            className="sm:hidden zen-pill w-11 px-0 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--ink-primary)] shrink-0"
-          >
-            <VeilIcon />
-          </button>
+            <button
+              type="button"
+              onClick={() => patchAudio({ nightSafe: !nightSafe })}
+              title="Night-Safe Warm Shelf"
+              className={`hidden sm:inline-flex m3-chip px-3.5 text-xs ${nightSafe ? 'm3-chip-active' : ''}`}
+            >
+              Warm
+            </button>
+
+            <button
+              type="button"
+              onClick={() => toggleVeil(true)}
+              aria-label="Enter Zen Veil"
+              title="Zen Veil (H)"
+              className="m3-chip w-11 px-0"
+            >
+              <VeilIcon />
+            </button>
+          </div>
         </div>
       </aside>
     </div>
