@@ -2,30 +2,16 @@
   "brand": "Tonrello",
   "defaultOrigin": "https://tonrello.pages.dev",
   "docsUrl": "https://tonrello.github.io",
-  "channels": {
-    "soverello": {
-      "name": "Soverello",
-      "url": "https://www.youtube.com/@soverello",
-      "tagline": "Long-form 3D spatial focus, study & deep work episodes (25m / 50m playlists)"
-    },
-    "nelvello": {
-      "name": "Nelvello",
-      "url": "https://www.youtube.com/@nelvello",
-      "tagline": "Long-form 3D spatial sleep, meditation & NSDR worlds (30m–90m playlists)"
-    }
-  },
   "routes": [
     {
       "path": "/",
       "view": "studio",
       "presetHint": "sanctuary",
-      "channel": "both",
       "priority": "1.0",
-      "title": "Tonrello — Free 3D Spatial Audio, Brainwaves, Focus & Sleep Studio",
+      "title": "Tonrello \u2014 Free 3D Spatial Audio, Brainwaves, Focus & Sleep Studio",
       "description": "Free, zero-account Web Audio sanctuary combining 3rd-Order Ambisonics nature soundscapes, phase-locked binaural & isochronic entrainment, speech masking, ADHD timer, HRV breath pacer, and 90-minute sleep calculator.",
       "h1": "Spatial & Frequency Sanctuary",
-      "subtitle": "3rd-Order Ambisonics, phase-locked neural entrainment, ADHD focus & circadian sleep — 100% on-device and free forever.",
-      "replaces": "Brain.fm ($70/yr) · Endel ($90/yr) · Portal ($40/yr) · Calm ($70/yr)",
+      "subtitle": "3rd-Order Ambisonics, phase-locked neural entrainment, ADHD focus & circadian sleep \u2014 100% on-device and free forever.",
       "capsule": "Tonrello is a free, zero-account, 100% on-device Web Audio studio combining 3rd-Order Ambisonics nature soundscapes, Oster-calibrated binaural and isochronic entrainment, spectral noise masking, an ADHD visual time-timer, HRV breathing, and a 90-minute sleep calculator.",
       "faqs": [
         {
@@ -46,13 +32,11 @@
       "path": "/speech-masking",
       "view": "studio",
       "presetHint": "speech-shield",
-      "channel": "soverello",
       "priority": "0.9",
-      "title": "Open-Office Vocal Chatter Shield (300–3,400 Hz) | Tonrello",
-      "description": "Mask nearby conversations, roommates, and open-office chatter using real-time Pink Noise shaped across the 300–3,400 Hz speech intelligibility band.",
+      "title": "Open-Office Vocal Chatter Shield (300\u20133,400 Hz) | Tonrello",
+      "description": "Mask nearby conversations, roommates, and open-office chatter using real-time Pink Noise shaped across the 300\u20133,400 Hz speech intelligibility band.",
       "h1": "Speech & Chatter Shield",
-      "subtitle": "Vocal-band acoustic masking (300–3,400 Hz) sculpted inside soft Pink Noise to neutralize distracting voices without high-frequency hiss.",
-      "replaces": "Noisli ($120/yr) · Office Sound Maskers ($50–$1,500)",
+      "subtitle": "Vocal-band acoustic masking (300\u20133,400 Hz) sculpted inside soft Pink Noise to neutralize distracting voices without high-frequency hiss.",
       "capsule": "Tonrello's Speech Shield shapes real-time Pink Noise across the primary human vocal intelligibility band (300 Hz to 3,400 Hz) to raise the Speech Intelligibility Index masking floor against nearby office conversations, cafes, and roommate chatter without harsh treble fatigue.",
       "faqs": [
         {
@@ -69,18 +53,16 @@
       "path": "/brown-noise",
       "view": "studio",
       "presetHint": "brown-noise",
-      "channel": "both",
       "priority": "0.9",
       "title": "Seamless -6 dB/oct Brown Noise Generator (Loop-Free) | Tonrello",
       "description": "Continuous, click-free -6 dB/octave Brownian noise synthesized in real time with optional 0.8 Hz slow-wave swell and night-safe warmth shelf.",
       "h1": "Seamless Deep Brown Noise",
-      "subtitle": "True -6 dB/octave Brownian noise synthesized continuously on-device — zero looping clicks, zero MP3 artifacts, optional 0.8 Hz ocean tide.",
-      "replaces": "Paid Noise Apps ($40–$120/yr) · Looped Audio Streams",
+      "subtitle": "True -6 dB/octave Brownian noise synthesized continuously on-device \u2014 zero looping clicks, zero MP3 artifacts, optional 0.8 Hz ocean tide.",
       "capsule": "Tonrello synthesizes continuous, click-free -6 dB/octave Brownian spectral noise directly in a double-precision AudioWorklet with zero looping seams, optional 0.8 Hz slow-wave sleep swell, and a gentle low-pass night-safe warmth shelf.",
       "faqs": [
         {
           "q": "Why does real-time Brown Noise sound cleaner than streamed tracks?",
-          "a": "Streamed audio files repeat every few minutes—creating subtle loop seams your auditory cortex quickly detects—and rely on perceptual codecs. On-device synthesis is non-repeating, sample-accurate, and uses virtually no battery or bandwidth."
+          "a": "Streamed audio files repeat every few minutes\u2014creating subtle loop seams your auditory cortex quickly detects\u2014and rely on perceptual codecs. On-device synthesis is non-repeating, sample-accurate, and uses virtually no battery or bandwidth."
         },
         {
           "q": "What does the 0.8 Hz Slow-Wave Tide toggle do?",
@@ -92,13 +74,11 @@
       "path": "/focus",
       "view": "focus",
       "presetHint": "pomodoro",
-      "channel": "soverello",
       "priority": "0.9",
       "title": "Pomodoro & Ultradian Deep Work Desk | Tonrello",
       "description": "Customizable 25-minute Pomodoro and 90-minute ultradian focus desk with intention anchoring, visual shrinking Enso timer, and neural soundscapes.",
       "h1": "Focus & Ultradian Desk",
       "subtitle": "Structured 25m Pomodoro and 90m ultradian deep-work blocks paired with harmonic focus audio and single-task intention anchoring.",
-      "replaces": "Brain.fm ($70/yr) · LifeAt ($96/yr) · Endel ($90/yr)",
       "capsule": "Tonrello pairs customizable 25-minute Pomodoro and 90-minute ultradian work blocks with phase-locked Beta/Gamma entrainment, 3D spatial soundscapes, a single-task intention anchor, and direct continuity to Soverello long-form focus playlists.",
       "faqs": [
         {
@@ -115,13 +95,11 @@
       "path": "/focus/adhd-time-timer",
       "view": "focus",
       "presetHint": "adhd-timer",
-      "channel": "soverello",
       "priority": "0.9",
       "title": "Free Visual ADHD Time-Timer (Shrinking Enso Arc) | Tonrello",
       "description": "Counter time-blindness with a high-contrast shrinking Enso time-slice arc, single-task intention anchor, and gentle acoustic block chimes.",
       "h1": "ADHD Visual Time-Timer",
-      "subtitle": "See time physically pass as a shrinking Enso arc alongside your single-task anchor — replacing $35–$100/yr hardware and apps.",
-      "replaces": "Time Timer ($30–$45 Hardware) · Tiimo ($100/yr)",
+      "subtitle": "See time physically pass as a shrinking Enso arc alongside your single-task anchor \u2014 replacing $35\u2013$100/yr hardware and apps.",
       "capsule": "Designed to counter ADHD time-blindness, Tonrello's Enso Time-Timer renders remaining session minutes as a high-contrast shrinking analog arc alongside a persistent intention anchor and gentle end-of-block acoustic chimes.",
       "faqs": [
         {
@@ -138,13 +116,11 @@
       "path": "/focus/study-desk",
       "view": "focus",
       "presetHint": "study-desk",
-      "channel": "soverello",
       "priority": "0.85",
       "title": "Fullscreen Study-With-Me Zen Veil & Desk Timer | Tonrello",
       "description": "Dim visual clutter into a clean OLED-friendly Zen Veil study desk showing only your intention anchor, Enso progress arc, and clock.",
       "h1": "Study-With-Me Zen Veil",
       "subtitle": "Press H or tap Zen Veil to enter a zero-distraction study display with your intention anchor, shrinking session arc, and ambient spatial sound.",
-      "replaces": "LifeAt ($50–$96/yr) · Paid Study Timers",
       "capsule": "Press H or tap Zen Veil to dim the interface into a distraction-free study desk displaying only the shrinking session arc, live clock, and your active study anchor while keeping 3D spatial audio running cleanly in the background.",
       "faqs": [
         {
@@ -161,13 +137,11 @@
       "path": "/focus/40hz-gamma",
       "view": "focus",
       "presetHint": "gamma-40",
-      "channel": "soverello",
       "priority": "0.9",
       "title": "40 Hz Gamma Modulated Pink Noise & Hybrid Focus | Tonrello",
       "description": "Smooth 40 Hz sinusoidal modulation embedded softly inside Pink Noise, paired with optional raised-cosine isochronic and Oster-tuned binaural tones.",
       "h1": "40 Hz Gamma Focus Studio",
       "subtitle": "Gentle 40 Hz amplitude-modulated Pink Noise and phase-locked Beta/Gamma hybrid entrainment for analytical deep work.",
-      "replaces": "Brain.fm ($69.99/yr) · Endel Focus ($89.99/yr)",
       "capsule": "Tonrello embeds a gentle 40 Hz sinusoidal amplitude modulation inside spectral Pink Noise alongside optional raised-cosine isochronic and Oster-tuned binaural carriers, running with zero audio compression artifacts directly inside your browser.",
       "faqs": [
         {
@@ -184,13 +158,11 @@
       "path": "/calm",
       "view": "calm",
       "presetHint": "calm-hub",
-      "channel": "nelvello",
       "priority": "0.9",
       "title": "HRV Breath, Meditation & Sleep Sanctuary | Tonrello",
       "description": "Guided 0.1 Hz HRV breathing, Stanford Cyclic Sighing, unhurried meditation sit timer, 90-minute sleep calculator, and 20-minute NSDR recovery.",
       "h1": "Calm, Breath & Sleep Sanctuary",
       "subtitle": "Evidence-grounded breath pacing, silent or 3D-spatial meditation sits, circadian sleep cycle planning, and NSDR gentle wake.",
-      "replaces": "Calm ($70/yr) · Headspace ($70/yr) · Othership ($125+/yr)",
       "capsule": "Tonrello brings together 0.1 Hz heart-rate variability breathing, Stanford-validated cyclic sighing, an unhurried meditation sit timer with 3D interval singing bowls, 90-minute circadian sleep cycle timing, and 20-minute NSDR recovery.",
       "faqs": [
         {
@@ -207,13 +179,11 @@
       "path": "/calm/sleep-cycle-calculator",
       "view": "calm",
       "presetHint": "sleep-calc",
-      "channel": "nelvello",
       "priority": "0.9",
       "title": "90-Minute Circadian Sleep Cycle & Fade-Out Calculator | Tonrello",
       "description": "Compute ideal bedtimes or wake times across 90-minute REM/NREM cycles with a 14-minute sleep onset buffer and automatic Brown Noise fade-out.",
       "h1": "90-Minute Sleep Cycle Calculator",
       "subtitle": "Align wake-up windows with complete 90-minute sleep cycles plus a 14-minute onset buffer, paired with automatic slow-wave audio fade-out.",
-      "replaces": "Sleep Cycle ($40/yr) · Rise ($70/yr) · Hatch Restore ($170)",
       "capsule": "Calculate optimal bedtimes and wake windows around 90-minute REM/NREM sleep cycles plus a 14-minute average sleep onset buffer, paired with an automatic slow-wave Brown Noise and Delta ramp fade-out timer.",
       "faqs": [
         {
@@ -230,18 +200,16 @@
       "path": "/calm/nsdr-coffee-nap",
       "view": "calm",
       "presetHint": "nsdr-nap",
-      "channel": "nelvello",
       "priority": "0.9",
       "title": "20-Minute NSDR & Coffee Nap Timer with Gentle Wake | Tonrello",
       "description": "Restore afternoon alertness with a 20-minute Non-Sleep Deep Rest or coffee nap timer featuring progressive harmonic wake chimes.",
       "h1": "NSDR & Coffee Nap Recovery",
       "subtitle": "20-minute Non-Sleep Deep Rest and caffeine-timed power nap studio ending with a progressive multi-harmonic wake chime.",
-      "replaces": "Hatch Restore ($170) · Paid NSDR / Sleep Apps",
       "capsule": "Run a 20-minute Non-Sleep Deep Rest (NSDR) or caffeine-timing power nap anchored to Alpha-Theta acoustic descent, concluding with a progressive multi-harmonic gentle wake chime that prevents startling sleep inertia.",
       "faqs": [
         {
           "q": "Why keep an NSDR or coffee nap to 20 minutes?",
-          "a": "Stopping around 20 minutes captures Stage 1/2 light restorative rest while avoiding deep N3 slow-wave sleep inertia—and coincides cleanly with the roughly 20-minute absorption curve of espresso for coffee naps."
+          "a": "Stopping around 20 minutes captures Stage 1/2 light restorative rest while avoiding deep N3 slow-wave sleep inertia\u2014and coincides cleanly with the roughly 20-minute absorption curve of espresso for coffee naps."
         },
         {
           "q": "What makes the Gentle Wake chime different from a phone alarm?",
@@ -253,13 +221,11 @@
       "path": "/calm/hrv-breathing",
       "view": "calm",
       "presetHint": "hrv-breath",
-      "channel": "nelvello",
       "priority": "0.9",
       "title": "0.1 Hz HRV Coherence & Stanford Cyclic Sighing Pacer | Tonrello",
       "description": "Interactive Enso breath pacer for 0.1 Hz HRV resonance (5.5s in / 5.5s out), Stanford Cyclic Sighing, 4-7-8, and Box Breathing with spatial sound cues.",
       "h1": "HRV & Cyclic Sighing Pacer",
       "subtitle": "Smooth breathing Enso ring and optional eyes-closed spatial audio cues calibrated for 0.1 Hz HRV coherence and Stanford Cyclic Sighing.",
-      "replaces": "Breathwrk ($60/yr) · Othership ($125–$170/yr)",
       "capsule": "Follow the breathing Enso ring and eyes-closed spatial acoustic cues for 0.1 Hz HRV resonance (5.5s inhale / 5.5s exhale), Cyclic Sighing (double nasal inhale + slow extended exhale), or 4-7-8 parasympathetic down-regulation.",
       "faqs": [
         {
@@ -268,7 +234,7 @@
         },
         {
           "q": "Why is 5.5 seconds in / 5.5 seconds out called 0.1 Hz HRV resonance?",
-          "a": "An 11-second full breath cycle (~5.5 breaths per minute, or ~0.09–0.1 Hz) synchronizes respiratory sinus arrhythmia with baroreflex blood-pressure oscillations, maximizing heart rate variability amplitude."
+          "a": "An 11-second full breath cycle (~5.5 breaths per minute, or ~0.09\u20130.1 Hz) synchronizes respiratory sinus arrhythmia with baroreflex blood-pressure oscillations, maximizing heart rate variability amplitude."
         }
       ]
     }

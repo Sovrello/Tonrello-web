@@ -125,7 +125,7 @@ export function EnsoRing({
   return (
     <div
       className="relative inline-flex items-center justify-center select-none"
-      style={{ width: size, height: size }}
+      style={{ width: `min(${size}px, 68vw)`, height: `min(${size}px, 68vw)` }}
       aria-live={mode === 'breath' ? 'polite' : 'off'}
     >
       <div className="ui-orb-glow" data-playing={isOrbActive} aria-hidden="true" />

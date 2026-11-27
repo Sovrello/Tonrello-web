@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BRAIN_BANDS, REPLACEMENTS, SCENES, WELCOME_CARDS } from '../core/presets';
+import { BRAIN_BANDS, SCENES, WELCOME_CARDS } from '../core/presets';
 import { useTonrelloStore, type EntStrength } from '../core/store';
 import type { EntrainmentMode, NatureLayer } from '../audio/TonrelloEngine';
 import type { MusicPace, MusicScale } from '../audio/GenerativeMusic';
@@ -120,7 +120,7 @@ export function StudioView({ route }: { route: RouteEntry }) {
       {/* Open Breathing Hero Sanctuary (Zero Heavy Borders) */}
       <section className="pt-2 sm:pt-4 flex flex-col items-center text-center space-y-8">
         {/* Clean Mood Selector */}
-        <div className="ui-seg max-w-full overflow-x-auto">
+        <div className="ui-seg ui-seg-scroll">
           {SCENES.slice(0, 6).map((scene) => (
             <button
               key={scene.id}
@@ -140,7 +140,7 @@ export function StudioView({ route }: { route: RouteEntry }) {
         {/* Minimal Light-Weight Title */}
         <div className="space-y-2 max-w-lg">
           <p className="ui-eyebrow text-[var(--md-primary)]">
-            {route.path === '/' ? activeScene.tag : route.replaces.split('·')[0]}
+            {route.path === '/' ? activeScene.tag : 'On-Device Audio'}
           </p>
           <h1 className="ui-display">{route.path === '/' ? activeScene.name : route.h1}</h1>
           <p className="text-sm text-[var(--md-muted)]">
@@ -449,43 +449,6 @@ export function StudioView({ route }: { route: RouteEntry }) {
           </div>
         </section>
       )}
-
-      {/* Quiet Collapsible Subscription Replacement Comparison */}
-      <details className="ui-surface p-5 sm:p-6 group">
-        <summary className="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span className="ui-eyebrow text-[var(--md-primary)] block">Zero Subscriptions</span>
-            <span className="ui-title">
-              What Tonrello replaces free ($0 vs ~$300–$450+/year)
-            </span>
-          </div>
-          <span className="ui-chip min-h-[36px] px-4 text-xs">
-            <span className="group-open:hidden">Compare</span>
-            <span className="hidden group-open:inline">Hide</span>
-          </span>
-        </summary>
-
-        <div className="overflow-x-auto mt-5 pt-4 border-t border-[var(--md-hairline)]">
-          <table className="w-full text-left text-xs sm:text-sm border-collapse">
-            <thead>
-              <tr className="border-b border-[var(--md-hairline)] text-[var(--md-muted)]">
-                <th className="py-2 pr-4 font-medium">Capability</th>
-                <th className="py-2 pr-4 font-medium">Typical Paid Stack</th>
-                <th className="py-2 font-medium text-[var(--md-primary)]">Tonrello ($0)</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--md-hairline)]">
-              {REPLACEMENTS.map((row) => (
-                <tr key={row.category}>
-                  <td className="py-2.5 pr-4 font-medium text-[var(--md-ink)]">{row.category}</td>
-                  <td className="py-2.5 pr-4 text-[var(--md-muted)]">{row.paid}</td>
-                  <td className="py-2.5 text-[var(--md-ink)]">{row.tonrello}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
 
       <RouteKnowledge route={route} />
     </div>

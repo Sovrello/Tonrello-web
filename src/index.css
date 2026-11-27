@@ -208,9 +208,11 @@
   color: var(--md-muted);
 }
 
-.ui-chip:hover {
-  color: var(--md-ink);
-  background-color: var(--md-surface-high);
+@media (hover: hover) {
+  .ui-chip:hover {
+    color: var(--md-ink);
+    background-color: var(--md-surface-high);
+  }
 }
 
 .ui-chip[data-active="true"] {
@@ -220,16 +222,38 @@
 
 .ui-seg {
   display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
+  align-items: center;
+  gap: 0.2rem;
   padding: 0.25rem;
   border-radius: 9999px;
   background-color: var(--md-surface-low);
 }
 
+.ui-seg-scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+
+.ui-seg-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .ui-seg-scroll {
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow-x: visible;
+  }
+}
+
 .ui-seg-item {
   min-height: 36px;
-  padding: 0 1rem;
+  padding: 0 0.72rem;
   border-radius: 9999px;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -244,8 +268,16 @@
   transition: background-color 220ms ease, color 200ms ease;
 }
 
-.ui-seg-item:hover {
-  color: var(--md-ink);
+@media (min-width: 640px) {
+  .ui-seg-item {
+    padding: 0 1rem;
+  }
+}
+
+@media (hover: hover) {
+  .ui-seg-item:hover {
+    color: var(--md-ink);
+  }
 }
 
 .ui-seg-item[data-active="true"] {
@@ -261,7 +293,7 @@
   background-color: var(--md-surface);
   border: 1px solid transparent;
   color: var(--md-ink);
-  font-size: 0.9rem;
+  font-size: 1rem;
   transition: border-color 200ms ease, background-color 200ms ease;
 }
 
@@ -353,8 +385,8 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 240px;
-  height: 240px;
+  width: min(240px, 68vw);
+  height: min(240px, 68vw);
   pointer-events: none;
   filter: blur(36px);
   background:

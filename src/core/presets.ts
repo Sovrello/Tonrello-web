@@ -311,10 +311,3 @@ export const POMODORO_PRESETS = [
   { label: '5m Break', min: 5 },
 ];
 
-export const REPLACEMENTS = [
-  { category: 'Neural Focus & Generative Audio', paid: 'Brain.fm ($70/yr) · Endel ($90/yr)', tonrello: 'Phase-locked Hybrid + 40 Hz Pink + Harmonic Music ($0)' },
-  { category: '3D Nature & Speech Masking', paid: 'Portal ($40/yr) · Noisli ($120/yr)', tonrello: '16-ch 3OA Nature + 300–3,400 Hz Speech Shield ($0)' },
-  { category: 'ADHD Time-Timer & Study Desk', paid: 'Time Timer ($40) · Tiimo ($100/yr) · LifeAt ($96/yr)', tonrello: 'Shrinking Enso Arc + Task Anchor + Zen Veil ($0)' },
-  { category: 'HRV Breathwork & Meditation', paid: 'Breathwrk ($60/yr) · Othership ($125+/yr) · Calm ($70/yr)', tonrello: '0.1 Hz HRV + Cyclic Sighing + 3D Interval Bowls ($0)' },
-  { category: 'Sleep Cycles & NSDR Wake', paid: 'Sleep Cycle ($40/yr) · Rise ($70/yr) · Hatch ($170)', tonrello: '90-Min Cycle Calc + 20m NSDR + Gentle Harmonic Wake ($0)' },
-];

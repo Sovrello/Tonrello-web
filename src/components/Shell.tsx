@@ -95,16 +95,17 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh flex flex-col">
-      {/* Whisper-Quiet Top Header */}
+      {/* Mobile-Safe & Desktop-Balanced Header */}
       <header className="sticky top-0 z-30 backdrop-blur-xl bg-[color-mix(in_srgb,var(--md-bg)_82%,transparent)]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+        <div className="max-w-4xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
           <a
             href="/"
             onClick={(e) => {
               e.preventDefault();
               navigate('/', true);
             }}
-            className="inline-flex items-center gap-2.5 text-[var(--md-ink)] no-underline shrink-0"
+            aria-label="Tonrello Home"
+            className="inline-flex items-center gap-2 text-[var(--md-ink)] no-underline shrink-0"
           >
             <svg viewBox="0 0 36 36" className="w-6 h-6" aria-hidden="true">
               <circle
@@ -120,10 +121,10 @@ export function Shell({ children }: { children: ReactNode }) {
               />
               <circle cx="18" cy="18" r="1.8" fill="var(--md-ink)" opacity="0.8" />
             </svg>
-            <span className="text-base font-medium tracking-tight">Tonrello</span>
+            <span className="hidden min-[420px]:inline text-base font-medium tracking-tight">Tonrello</span>
           </a>
 
-          <nav aria-label="Primary" className="ui-seg">
+          <nav aria-label="Primary" className="ui-seg shrink-0">
             {navItems.map((item) => (
               <a
                 key={item.path}
@@ -140,7 +141,7 @@ export function Shell({ children }: { children: ReactNode }) {
             ))}
           </nav>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 shrink-0">
             <a
               href={routesConfig.docsUrl}
               target="_blank"
@@ -164,40 +165,21 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-safe-dock">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-10 pb-safe-dock">
         {children}
 
         {/* Quiet Editorial Footer */}
         <footer className="mt-20 pt-8 border-t border-[var(--md-hairline)] text-xs text-[var(--md-muted)] space-y-6">
-          <div className="grid gap-6 sm:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2">
             <div>
               <p className="font-medium text-[var(--md-ink)] mb-1.5">Tonrello</p>
               <p>On-device Web Audio sanctuary. Zero accounts, zero ads, zero trackers.</p>
             </div>
             <div>
-              <p className="font-medium text-[var(--md-ink)] mb-1.5">Spatial Channels</p>
-              <div className="flex flex-wrap gap-3">
-                <a
-                  href={routesConfig.channels.soverello.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[var(--md-primary)] hover:underline"
-                >
-                  Soverello Focus <ExternalIcon className="w-3 h-3" />
-                </a>
-                <a
-                  href={routesConfig.channels.nelvello.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[var(--md-primary)] hover:underline"
-                >
-                  Nelvello Sleep <ExternalIcon className="w-3 h-3" />
-                </a>
-              </div>
-            </div>
-            <div>
               <p className="font-medium text-[var(--md-ink)] mb-1.5">Shortcuts &amp; Docs</p>
-              <p className="mb-1.5">Space Play · H Veil · F Fullscreen · L Theme · M Mute</p>
+              <p className="hidden sm:block mb-1.5">
+                Space Play · H Veil · F Fullscreen · L Theme · M Mute · B Breath
+              </p>
               <a
                 href={routesConfig.docsUrl}
                 target="_blank"
@@ -247,7 +229,7 @@ export function Shell({ children }: { children: ReactNode }) {
         aria-label="Audio transport"
         className="fixed bottom-0 sm:bottom-4 inset-x-0 z-40 px-3 sm:px-6 safe-bottom-bar pointer-events-none"
       >
-        <div className="pointer-events-auto max-w-lg mx-auto rounded-full px-2 py-1.5 backdrop-blur-2xl bg-[color-mix(in_srgb,var(--md-surface)_88%,transparent)] border border-[var(--md-hairline)] flex items-center justify-between gap-2">
+        <div className="pointer-events-auto max-w-lg mx-auto rounded-full px-2 py-1.5 backdrop-blur-2xl bg-[color-mix(in_srgb,var(--md-surface)_90%,transparent)] border border-[var(--md-hairline)] flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => void togglePlay()}
@@ -286,7 +268,7 @@ export function Shell({ children }: { children: ReactNode }) {
               onClick={() => patchAudio({ nightSafe: !nightSafe })}
               title="Night-Safe Warm Shelf"
               data-active={nightSafe}
-              className="hidden sm:inline-flex ui-chip min-h-[40px] px-3 text-xs bg-transparent"
+              className="hidden min-[380px]:inline-flex ui-chip min-h-[40px] px-2.5 sm:px-3 text-xs bg-transparent"
             >
               Warm
             </button>

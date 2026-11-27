@@ -87,13 +87,12 @@ export function buildRouteBodyShell(route, siteConfig) {
     .join('\n      ');
 
   return `<main id="seo-prerender" style="max-width:46rem;margin:2rem auto;padding:1.25rem;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;">
-      <p><small>${escapeHtml(siteConfig.brand)} · 100% On-Device Web Audio · Free Forever</small></p>
+      <p><small>${escapeHtml(siteConfig.brand)} · 100% On-Device Web Audio</small></p>
       <h1>${escapeHtml(route.h1)}</h1>
       <p>${escapeHtml(route.subtitle)}</p>
       <section aria-label="Quick summary">
         <h2>Summary</h2>
         <p>${escapeHtml(route.capsule)}</p>
-        <p><strong>Replaces free:</strong> ${escapeHtml(route.replaces)}</p>
       </section>
       <section aria-label="Frequently asked questions">
         <h2>Frequently Asked Questions</h2>
@@ -101,11 +100,7 @@ export function buildRouteBodyShell(route, siteConfig) {
       </section>
       <nav aria-label="Tonrello tools" style="margin-top:1.5rem;">
         <p>${navLinks}</p>
-        <p>
-          <a href="${escapeHtml(siteConfig.channels.soverello.url)}" rel="noopener noreferrer">Soverello Focus (YouTube)</a> ·
-          <a href="${escapeHtml(siteConfig.channels.nelvello.url)}" rel="noopener noreferrer">Nelvello Sleep (YouTube)</a> ·
-          <a href="${escapeHtml(siteConfig.docsUrl)}" rel="noopener noreferrer">Tonrello DSP &amp; Science Docs</a>
-        </p>
+        <p><a href="${escapeHtml(siteConfig.docsUrl)}" rel="noopener noreferrer">Tonrello DSP &amp; Science Docs</a></p>
       </nav>
     </main>`;
 }
@@ -167,8 +162,6 @@ if (isCliRun) {
     '',
     `- Web App: ${origin}/`,
     `- DSP & Science Docs: ${config.docsUrl}`,
-    `- Soverello (Focus YouTube): ${config.channels.soverello.url}`,
-    `- Nelvello (Sleep & NSDR YouTube): ${config.channels.nelvello.url}`,
     '',
     '## Tools & Routes',
     ...config.routes.map((r) => `- [${r.h1}](${origin}${r.path === '/' ? '/' : r.path}): ${r.capsule}`),

@@ -1,8 +1,7 @@
-import routesConfig from '../core/routes.json';
 import { POMODORO_PRESETS } from '../core/presets';
 import { useTonrelloStore } from '../core/store';
 import { EnsoRing } from '../components/EnsoRing';
-import { ExternalIcon, PauseIcon, PlayIcon, VeilIcon } from '../components/Icons';
+import { PauseIcon, PlayIcon, VeilIcon } from '../components/Icons';
 import { RouteKnowledge, type RouteEntry } from '../components/RouteKnowledge';
 
 export function FocusView({ route }: { route: RouteEntry }) {
@@ -75,14 +74,6 @@ export function FocusView({ route }: { route: RouteEntry }) {
             </button>
           </div>
 
-          <a
-            href={routesConfig.channels.soverello.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full ui-chip justify-center text-xs font-medium text-[var(--md-ink)]"
-          >
-            Launch Soverello 50m Focus Playlist on YouTube <ExternalIcon className="w-3.5 h-3.5" />
-          </a>
         </div>
 
         <div className="space-y-4">
