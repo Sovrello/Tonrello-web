@@ -77,54 +77,50 @@ export function CalmView({ route }: { route: RouteEntry }) {
   return (
     <div className="space-y-8">
       <section className="space-y-2 max-w-2xl">
-        <p className="m3-eyebrow">HRV Breath · Stillness · NSDR · Circadian Sleep</p>
-        <h1 className="m3-h1">{route.h1}</h1>
-        <p className="text-sm sm:text-base text-[var(--md-muted)] leading-relaxed">
-          {route.subtitle}
-        </p>
+        <p className="ui-eyebrow text-[var(--md-primary)]">HRV Breath · Stillness · NSDR · Circadian Sleep</p>
+        <h1 className="ui-display">{route.h1}</h1>
+        <p className="text-sm text-[var(--md-muted)] leading-relaxed">{route.subtitle}</p>
       </section>
 
-      <div className="m3-seg">
+      <div className="ui-seg">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             data-active={tab === t.id}
             onClick={() => setTab(t.id)}
-            className="m3-seg-item"
+            className="ui-seg-item"
           >
             {t.label}
           </button>
         ))}
       </div>
 
-      {/* Mode 1: Breathe */}
       {tab === 'breathe' && (
-        <section className="relative m3-card p-6 sm:p-8 grid gap-6 md:grid-cols-[0.9fr_1.1fr] items-center overflow-hidden">
-          <div className="m3-ambient-aura" aria-hidden="true" />
-          <div className="relative z-10 flex flex-col items-center gap-4">
-            <EnsoRing mode="breath" size={236} />
+        <section className="ui-surface p-6 sm:p-8 grid gap-8 md:grid-cols-[0.9fr_1.1fr] items-center">
+          <div className="flex flex-col items-center gap-5">
+            <EnsoRing mode="breath" size={240} />
             <button
               type="button"
-              data-playing={s.breathRunning}
               onClick={() => {
                 if (!s.breathRunning && s.breathAudioCues && !s.isPlaying) void s.togglePlay();
                 s.toggleBreath();
               }}
-              aria-label={s.breathRunning ? 'Pause breathing session' : 'Start breathing session'}
-              className="m3-fab"
+              className="ui-btn ui-btn-primary px-7"
             >
-              {s.breathRunning ? <PauseIcon className="w-7 h-7" /> : <PlayIcon className="w-7 h-7 ml-0.5" />}
+              {s.breathRunning ? <PauseIcon className="w-4 h-4" /> : <PlayIcon className="w-4 h-4" />}
+              <span>{s.breathRunning ? 'Pause Breath' : 'Start Breath'}</span>
             </button>
           </div>
 
-          <div className="relative z-10 space-y-4">
+          <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="m3-h2">Protocols</h2>
+              <h2 className="ui-title">Protocols</h2>
               <button
                 type="button"
+                data-active={s.breathAudioCues}
                 onClick={() => s.setBreathAudioCues(!s.breathAudioCues)}
-                className={`m3-chip min-h-[36px] px-3.5 text-xs ${s.breathAudioCues ? 'm3-chip-active' : ''}`}
+                className="ui-chip min-h-[36px] px-3.5 text-xs"
               >
                 {s.breathAudioCues ? 'Spatial Cues On' : 'Visual Only'}
               </button>
@@ -136,19 +132,19 @@ export function CalmView({ route }: { route: RouteEntry }) {
                   key={p.id}
                   type="button"
                   onClick={() => s.setBreathProtocol(p.id)}
-                  className={`text-left p-3.5 rounded-2xl border transition-colors ${
+                  className={`text-left p-4 rounded-2xl border-0 cursor-pointer transition-colors ${
                     s.breathProtocol === p.id
-                      ? 'bg-[var(--md-container)] border-transparent text-[var(--md-on-container)]'
-                      : 'bg-[var(--md-surface)] border-[var(--md-outline)]'
+                      ? 'bg-[var(--md-container)] text-[var(--md-on-container)]'
+                      : 'bg-[var(--md-surface)] hover:bg-[var(--md-surface-high)] text-[var(--md-ink)]'
                   }`}
                 >
                   <span className="text-xs font-medium block">{p.name}</span>
-                  <span className="text-[11px] opacity-80">{p.summary}</span>
+                  <span className="text-[11px] opacity-75">{p.summary}</span>
                 </button>
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--md-outline)]">
+            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[var(--md-hairline)]">
               <span className="text-xs text-[var(--md-muted)] mr-1">Duration:</span>
               {[
                 { label: '2m Reset', min: 2 },
@@ -158,10 +154,9 @@ export function CalmView({ route }: { route: RouteEntry }) {
                 <button
                   key={d.label}
                   type="button"
+                  data-active={s.breathDurationMin === d.min}
                   onClick={() => s.setBreathDurationMin(d.min)}
-                  className={`m3-chip min-h-[36px] px-3.5 text-xs ${
-                    s.breathDurationMin === d.min ? 'm3-chip-active' : ''
-                  }`}
+                  className="ui-chip min-h-[36px] px-3.5 text-xs"
                 >
                   {d.label}
                 </button>
@@ -171,20 +166,18 @@ export function CalmView({ route }: { route: RouteEntry }) {
         </section>
       )}
 
-      {/* Mode 2: Meditate */}
       {tab === 'meditate' && (
-        <section className="relative m3-card p-6 sm:p-8 grid gap-6 md:grid-cols-[0.9fr_1.1fr] items-center overflow-hidden">
-          <div className="m3-ambient-aura" aria-hidden="true" />
-          <div className="relative z-10 flex flex-col items-center gap-4">
-            <EnsoRing mode="timer" size={236} hideDigits />
+        <section className="ui-surface p-6 sm:p-8 grid gap-8 md:grid-cols-[0.9fr_1.1fr] items-center">
+          <div className="flex flex-col items-center gap-4">
+            <EnsoRing mode="timer" size={240} hideDigits />
             {s.timerAlertText && (
-              <p className="m3-btn m3-btn-tonal text-xs px-4">{s.timerAlertText}</p>
+              <p className="ui-btn ui-btn-tonal text-xs px-4">{s.timerAlertText}</p>
             )}
           </div>
 
-          <div className="relative z-10 space-y-4">
+          <div className="space-y-4">
             <div className="space-y-1">
-              <h2 className="m3-h2">Unhurried Stillness Sit</h2>
+              <h2 className="ui-title">Unhurried Stillness Sit</h2>
               <p className="text-xs text-[var(--md-muted)]">
                 Includes a 15-second warm-up grace period before the opening singing bowl so you settle without watching digits.
               </p>
@@ -192,25 +185,24 @@ export function CalmView({ route }: { route: RouteEntry }) {
 
             <div className="flex flex-wrap gap-2">
               {[10, 15, 20, 30].map((m) => (
-                <button key={m} type="button" onClick={() => startMeditation(m)} className="m3-chip">
+                <button key={m} type="button" onClick={() => startMeditation(m)} className="ui-chip">
                   {m}m Sit
                 </button>
               ))}
-              <button type="button" onClick={() => startMeditation(0)} className="m3-chip">
+              <button type="button" onClick={() => startMeditation(0)} className="ui-chip">
                 Open (No Timer)
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--md-outline)] text-xs text-[var(--md-muted)]">
+            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[var(--md-hairline)] text-xs text-[var(--md-muted)]">
               <span>Interval Bowl:</span>
               {[0, 5, 10].map((m) => (
                 <button
                   key={m}
                   type="button"
+                  data-active={s.bowlIntervalMin === m}
                   onClick={() => s.setBowlIntervalMin(m)}
-                  className={`m3-chip min-h-[34px] px-3 text-xs ${
-                    s.bowlIntervalMin === m ? 'm3-chip-active' : ''
-                  }`}
+                  className="ui-chip min-h-[34px] px-3 text-xs"
                 >
                   {m === 0 ? 'End Only' : `${m}m`}
                 </button>
@@ -218,7 +210,7 @@ export function CalmView({ route }: { route: RouteEntry }) {
               <button
                 type="button"
                 onClick={() => tonrelloEngine.strikeBowl()}
-                className="ml-auto text-xs text-[var(--md-primary)] hover:underline"
+                className="ml-auto text-xs text-[var(--md-primary)] hover:underline cursor-pointer bg-transparent border-0"
               >
                 Strike Bowl
               </button>
@@ -227,40 +219,38 @@ export function CalmView({ route }: { route: RouteEntry }) {
         </section>
       )}
 
-      {/* Mode 3: NSDR / 20m Coffee Nap */}
       {tab === 'nsdr' && (
-        <section className="relative m3-card p-6 sm:p-8 grid gap-6 md:grid-cols-[0.9fr_1.1fr] items-center overflow-hidden">
-          <div className="m3-ambient-aura" aria-hidden="true" />
-          <div className="relative z-10 flex flex-col items-center gap-4">
-            <EnsoRing mode="timer" size={236} />
+        <section className="ui-surface p-6 sm:p-8 grid gap-8 md:grid-cols-[0.9fr_1.1fr] items-center">
+          <div className="flex flex-col items-center gap-4">
+            <EnsoRing mode="timer" size={240} />
             {s.timerAlertText && (
-              <p className="m3-btn m3-btn-tonal text-xs px-4">{s.timerAlertText}</p>
+              <p className="ui-btn ui-btn-tonal text-xs px-4">{s.timerAlertText}</p>
             )}
           </div>
 
-          <div className="relative z-10 space-y-4">
+          <div className="space-y-4">
             <div className="space-y-1">
-              <h2 className="m3-h2">20-Minute NSDR &amp; Coffee Nap</h2>
+              <h2 className="ui-title">20-Minute NSDR &amp; Coffee Nap</h2>
               <p className="text-xs sm:text-sm text-[var(--md-muted)] leading-relaxed">
                 Locks strictly to 20:00 descending smoothly into restorative Theta (5.5 Hz) without deep-sleep inertia, ending with a gentle progressive wake chime.
               </p>
             </div>
 
             <div className="flex flex-wrap gap-2.5">
-              <button type="button" onClick={startNsdr} className="m3-btn m3-btn-filled">
+              <button type="button" onClick={startNsdr} className="ui-btn ui-btn-primary">
                 Start 20m NSDR / Nap
               </button>
               <button
                 type="button"
                 onClick={() => tonrelloEngine.triggerGentleWake()}
-                className="m3-btn m3-btn-tonal"
+                className="ui-btn ui-btn-tonal"
               >
                 Preview Wake Chime
               </button>
               <button
                 type="button"
                 onClick={() => s.toggleVeil(true, 'sleep')}
-                className="m3-chip"
+                className="ui-chip"
               >
                 Blackout Veil
               </button>
@@ -269,23 +259,22 @@ export function CalmView({ route }: { route: RouteEntry }) {
         </section>
       )}
 
-      {/* Mode 4: 90-Min Sleep Cycle Calculator */}
       {tab === 'sleep' && (
-        <section className="m3-card p-6 sm:p-7 space-y-5">
+        <section className="ui-surface p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="m3-h2">90-Minute Sleep Cycle Calculator</h2>
+              <h2 className="ui-title">90-Minute Sleep Cycle Calculator</h2>
               <p className="text-xs text-[var(--md-muted)]">
                 Aligns 90-minute cycles with a 14-minute sleep-onset buffer and optional 3-minute audio suspend.
               </p>
             </div>
 
-            <div className="m3-seg self-start">
+            <div className="ui-seg self-start">
               <button
                 type="button"
                 data-active={calcMode === 'wake'}
                 onClick={() => setCalcMode('wake')}
-                className="m3-seg-item"
+                className="ui-seg-item"
               >
                 Wake at...
               </button>
@@ -293,7 +282,7 @@ export function CalmView({ route }: { route: RouteEntry }) {
                 type="button"
                 data-active={calcMode === 'sleep-now'}
                 onClick={() => setCalcMode('sleep-now')}
-                className="m3-seg-item"
+                className="ui-seg-item"
               >
                 Sleep now
               </button>
@@ -308,7 +297,7 @@ export function CalmView({ route }: { route: RouteEntry }) {
                   type="time"
                   value={targetTime}
                   onChange={(e) => setTargetTime(e.target.value)}
-                  className="m3-field w-auto"
+                  className="ui-field w-auto"
                 />
               </label>
             )}
@@ -318,7 +307,7 @@ export function CalmView({ route }: { route: RouteEntry }) {
               <select
                 value={onsetMin}
                 onChange={(e) => setOnsetMin(parseInt(e.target.value, 10))}
-                className="m3-field w-auto"
+                className="ui-field w-auto"
               >
                 {[10, 14, 20, 25].map((m) => (
                   <option key={m} value={m}>
@@ -333,35 +322,30 @@ export function CalmView({ route }: { route: RouteEntry }) {
             {cycleWindows.map((win) => (
               <div
                 key={win.cycles}
-                className={`p-4 rounded-2xl border ${
+                className={`p-4 rounded-2xl ${
                   win.recommended
-                    ? 'bg-[var(--md-container)] border-transparent text-[var(--md-on-container)]'
-                    : 'bg-[var(--md-surface)] border-[var(--md-outline)] text-[var(--md-ink)]'
+                    ? 'bg-[var(--md-container)] text-[var(--md-on-container)]'
+                    : 'bg-[var(--md-surface)] text-[var(--md-ink)]'
                 }`}
               >
                 <span className="text-[11px] uppercase tracking-wider opacity-75 block">
                   {win.cycles} cycles · {win.hoursLabel}
                 </span>
-                <span className="font-serif-zen text-xl mt-0.5 block">{win.timeStr}</span>
+                <span className="text-xl font-light tracking-tight mt-0.5 block">{win.timeStr}</span>
               </div>
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-[var(--md-outline)]">
+          <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-[var(--md-hairline)]">
             <button
               type="button"
               onClick={() => beginSleepDescent(45, true)}
-              className="m3-btn m3-btn-filled"
+              className="ui-btn ui-btn-primary"
             >
               Begin 45m Fade-Out (+ Blackout Veil)
             </button>
             {[30, 60, 90].map((min) => (
-              <button
-                key={min}
-                type="button"
-                onClick={() => beginSleepDescent(min, false)}
-                className="m3-chip"
-              >
+              <button key={min} type="button" onClick={() => beginSleepDescent(min, false)} className="ui-chip">
                 {min}m Fade
               </button>
             ))}

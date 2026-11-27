@@ -90,13 +90,13 @@ export function Shell({ children }: { children: ReactNode }) {
   const statusText = timerRunning
     ? `${activeScene.name} · ${formatClock(timerRemainingSec)}`
     : breathRunning
-      ? 'HRV Breath Session'
+      ? 'HRV Breath'
       : activeScene.name;
 
   return (
     <div className="min-h-dvh flex flex-col">
-      {/* Slim Material You Header */}
-      <header className="sticky top-0 z-30 backdrop-blur-lg bg-[color-mix(in_srgb,var(--md-bg)_84%,transparent)]">
+      {/* Whisper-Quiet Top Header */}
+      <header className="sticky top-0 z-30 backdrop-blur-xl bg-[color-mix(in_srgb,var(--md-bg)_82%,transparent)]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <a
             href="/"
@@ -104,26 +104,26 @@ export function Shell({ children }: { children: ReactNode }) {
               e.preventDefault();
               navigate('/', true);
             }}
-            className="inline-flex items-center gap-2 text-[var(--md-ink)] no-underline shrink-0"
+            className="inline-flex items-center gap-2.5 text-[var(--md-ink)] no-underline shrink-0"
           >
-            <svg viewBox="0 0 36 36" className="w-7 h-7" aria-hidden="true">
+            <svg viewBox="0 0 36 36" className="w-6 h-6" aria-hidden="true">
               <circle
                 cx="18"
                 cy="18"
                 r="13"
                 fill="none"
                 stroke="var(--md-primary)"
-                strokeWidth="3.4"
+                strokeWidth="2.6"
                 strokeLinecap="round"
                 strokeDasharray="71 12"
                 transform="rotate(38 18 18)"
               />
-              <circle cx="18" cy="18" r="2.1" fill="var(--md-ink)" opacity="0.85" />
+              <circle cx="18" cy="18" r="1.8" fill="var(--md-ink)" opacity="0.8" />
             </svg>
-            <span className="font-serif-zen text-lg tracking-tight">Tonrello</span>
+            <span className="text-base font-medium tracking-tight">Tonrello</span>
           </a>
 
-          <nav aria-label="Primary" className="m3-seg">
+          <nav aria-label="Primary" className="ui-seg">
             {navItems.map((item) => (
               <a
                 key={item.path}
@@ -133,20 +133,20 @@ export function Shell({ children }: { children: ReactNode }) {
                   e.preventDefault();
                   navigate(item.path, true);
                 }}
-                className="m3-seg-item"
+                className="ui-seg-item"
               >
                 {item.label}
               </a>
             ))}
           </nav>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <a
               href={routesConfig.docsUrl}
               target="_blank"
               rel="noopener noreferrer"
               title="Tonrello Science & DSP Docs"
-              className="hidden md:inline-flex m3-chip px-3.5 text-xs"
+              className="hidden md:inline-flex ui-chip bg-transparent px-3 text-xs"
             >
               Docs <ExternalIcon className="w-3.5 h-3.5" />
             </a>
@@ -154,8 +154,8 @@ export function Shell({ children }: { children: ReactNode }) {
               type="button"
               onClick={toggleTheme}
               title="Switch Theme (L)"
-              aria-label={theme === 'dark' ? 'Switch to Washi Light theme' : 'Switch to Sumi Dark theme'}
-              className="m3-chip w-11 px-0"
+              aria-label={theme === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme'}
+              className="ui-chip bg-transparent w-11 px-0"
             >
               {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
             </button>
@@ -164,18 +164,18 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-safe-dock">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-safe-dock">
         {children}
 
-        {/* Quiet Ecosystem & Route Directory Footer */}
-        <footer className="mt-16 pt-8 border-t border-[var(--md-outline)] text-xs text-[var(--md-muted)] space-y-5">
-          <div className="grid gap-4 sm:grid-cols-3">
+        {/* Quiet Editorial Footer */}
+        <footer className="mt-20 pt-8 border-t border-[var(--md-hairline)] text-xs text-[var(--md-muted)] space-y-6">
+          <div className="grid gap-6 sm:grid-cols-3">
             <div>
-              <p className="font-medium text-[var(--md-ink)] mb-1">Tonrello Ecosystem</p>
-              <p>100% on-device Web Audio. Zero accounts, zero ads, zero trackers, free forever.</p>
+              <p className="font-medium text-[var(--md-ink)] mb-1.5">Tonrello</p>
+              <p>On-device Web Audio sanctuary. Zero accounts, zero ads, zero trackers.</p>
             </div>
             <div>
-              <p className="font-medium text-[var(--md-ink)] mb-1">Long-Form Spatial Channels</p>
+              <p className="font-medium text-[var(--md-ink)] mb-1.5">Spatial Channels</p>
               <div className="flex flex-wrap gap-3">
                 <a
                   href={routesConfig.channels.soverello.url}
@@ -196,8 +196,8 @@ export function Shell({ children }: { children: ReactNode }) {
               </div>
             </div>
             <div>
-              <p className="font-medium text-[var(--md-ink)] mb-1">Shortcuts &amp; Science Docs</p>
-              <p className="mb-1">Space Play · H Veil · F Fullscreen · L Theme · M Mute · B Breath</p>
+              <p className="font-medium text-[var(--md-ink)] mb-1.5">Shortcuts &amp; Docs</p>
+              <p className="mb-1.5">Space Play · H Veil · F Fullscreen · L Theme · M Mute</p>
               <a
                 href={routesConfig.docsUrl}
                 target="_blank"
@@ -209,7 +209,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-x-3 gap-y-1.5 pt-2">
+          <div className="flex flex-wrap gap-x-4 gap-y-1.5">
             {routesConfig.routes.map((r) => (
               <a
                 key={r.path}
@@ -235,24 +235,24 @@ export function Shell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => void resumeInterruptedAudio()}
-            className="m3-btn m3-btn-filled shadow-lg text-xs"
+            className="ui-btn ui-btn-primary text-xs shadow-lg"
           >
-            Audio paused by device — Tap to resume smoothly
+            Audio paused by device — Tap to resume
           </button>
         </div>
       )}
 
-      {/* Clean Floating Material You Pill Dock */}
+      {/* Minimal Floating Glass Capsule Transport */}
       <aside
         aria-label="Audio transport"
         className="fixed bottom-0 sm:bottom-4 inset-x-0 z-40 px-3 sm:px-6 safe-bottom-bar pointer-events-none"
       >
-        <div className="pointer-events-auto max-w-xl mx-auto rounded-full px-2.5 py-2 backdrop-blur-xl bg-[color-mix(in_srgb,var(--md-surface-card)_92%,transparent)] border border-[var(--md-outline)] shadow-[var(--md-shadow)] flex items-center justify-between gap-2">
+        <div className="pointer-events-auto max-w-lg mx-auto rounded-full px-2 py-1.5 backdrop-blur-2xl bg-[color-mix(in_srgb,var(--md-surface)_88%,transparent)] border border-[var(--md-hairline)] flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => void togglePlay()}
-            aria-label={isPlaying ? 'Pause audio studio' : 'Play audio studio'}
-            className="m3-btn m3-btn-filled px-4 sm:px-5 shrink-0"
+            aria-label={isPlaying ? 'Pause audio' : 'Play audio'}
+            className="ui-btn ui-btn-primary min-h-[40px] px-4 shrink-0"
           >
             {isPlaying ? <PauseIcon className="w-4 h-4" /> : <PlayIcon className="w-4 h-4" />}
             <span>{isPlaying ? 'Pause' : 'Play'}</span>
@@ -260,22 +260,23 @@ export function Shell({ children }: { children: ReactNode }) {
 
           <div className="min-w-0 flex-1 flex items-center gap-2 px-1">
             <span
-              className={`w-2 h-2 rounded-full shrink-0 ${
+              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                 isPlaying ? 'bg-[var(--md-primary)] animate-pulse' : 'bg-[var(--md-muted)]/40'
               }`}
             />
-            <span className="text-xs sm:text-sm font-medium text-[var(--md-ink)] truncate tabular-nums">
+            <span className="text-xs sm:text-sm font-normal text-[var(--md-ink)] truncate tabular-nums">
               {statusText}
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
               onClick={toggleMute}
               aria-label={muted ? 'Unmute audio' : 'Mute audio'}
               title="Mute / Unmute (M)"
-              className={`m3-chip w-11 px-0 ${muted ? 'm3-chip-active' : ''}`}
+              data-active={muted}
+              className="ui-chip min-h-[40px] w-10 px-0 bg-transparent"
             >
               <VolumeIcon />
             </button>
@@ -284,7 +285,8 @@ export function Shell({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => patchAudio({ nightSafe: !nightSafe })}
               title="Night-Safe Warm Shelf"
-              className={`hidden sm:inline-flex m3-chip px-3.5 text-xs ${nightSafe ? 'm3-chip-active' : ''}`}
+              data-active={nightSafe}
+              className="hidden sm:inline-flex ui-chip min-h-[40px] px-3 text-xs bg-transparent"
             >
               Warm
             </button>
@@ -294,7 +296,7 @@ export function Shell({ children }: { children: ReactNode }) {
               onClick={() => toggleVeil(true)}
               aria-label="Enter Zen Veil"
               title="Zen Veil (H)"
-              className="m3-chip w-11 px-0"
+              className="ui-chip min-h-[40px] w-10 px-0 bg-transparent"
             >
               <VeilIcon />
             </button>

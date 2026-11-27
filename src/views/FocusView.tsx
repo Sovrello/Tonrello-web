@@ -25,64 +25,52 @@ export function FocusView({ route }: { route: RouteEntry }) {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <section className="space-y-2 max-w-2xl">
-        <p className="m3-eyebrow">ADHD Visual Time-Timer · Deep Work Desk</p>
-        <h1 className="m3-h1">{route.h1}</h1>
-        <p className="text-sm sm:text-base text-[var(--md-muted)] leading-relaxed">
-          {route.subtitle}
-        </p>
+        <p className="ui-eyebrow text-[var(--md-primary)]">ADHD Visual Time-Timer · Deep Work Desk</p>
+        <h1 className="ui-display">{route.h1}</h1>
+        <p className="text-sm text-[var(--md-muted)] leading-relaxed">{route.subtitle}</p>
       </section>
 
       <section className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr] items-start">
-        {/* Visual Time-Timer Card */}
-        <div className="relative m3-card p-6 sm:p-7 flex flex-col items-center gap-5 overflow-hidden">
-          <div className="m3-ambient-aura" aria-hidden="true" />
-
-          <div className="relative z-10 w-full flex justify-end">
+        <div className="ui-surface p-6 sm:p-8 flex flex-col items-center gap-6">
+          <div className="w-full flex justify-end">
             <button
               type="button"
               onClick={() => s.setHideTimerDigits(!s.hideTimerDigits)}
-              className="m3-chip min-h-[36px] px-3.5 text-xs"
+              className="ui-chip min-h-[36px] px-3.5 text-xs"
             >
               {s.hideTimerDigits ? 'Show MM:SS' : 'Pure Visual Arc'}
             </button>
           </div>
 
-          <div className="relative z-10">
-            <EnsoRing mode="timer" size={244} hideDigits={s.hideTimerDigits} />
-          </div>
+          <EnsoRing mode="timer" size={244} hideDigits={s.hideTimerDigits} />
 
           {s.timerAlertText && (
-            <div role="status" className="relative z-10 m3-btn m3-btn-tonal text-xs px-4">
+            <div role="status" className="ui-btn ui-btn-tonal text-xs px-4">
               {s.timerAlertText}
             </div>
           )}
 
-          <div className="relative z-10 flex flex-wrap items-center justify-center gap-2.5">
-            <button
-              type="button"
-              data-playing={s.timerRunning}
-              onClick={startSprint}
-              aria-label={s.timerRunning ? 'Pause focus sprint' : 'Start focus sprint'}
-              className="m3-fab"
-            >
-              {s.timerRunning ? <PauseIcon className="w-7 h-7" /> : <PlayIcon className="w-7 h-7 ml-0.5" />}
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onClick={startSprint} className="ui-btn ui-btn-primary px-6">
+              {s.timerRunning ? <PauseIcon className="w-4 h-4" /> : <PlayIcon className="w-4 h-4" />}
+              <span>{s.timerRunning ? 'Pause' : 'Start Sprint'}</span>
             </button>
             <button
               type="button"
               onClick={() => s.toggleVeil(true, 'focus')}
-              className="m3-btn m3-btn-tonal"
+              className="ui-btn ui-btn-tonal"
             >
-              <VeilIcon /> Study Veil (H)
+              <VeilIcon /> Veil (H)
             </button>
-            <button type="button" onClick={s.resetTimer} className="m3-chip">
+            <button type="button" onClick={s.resetTimer} className="ui-chip">
               Reset
             </button>
-            <button type="button" onClick={() => adjustMinutes(-5)} className="m3-chip px-3.5">
+            <button type="button" onClick={() => adjustMinutes(-5)} className="ui-chip px-3.5">
               -5m
             </button>
-            <button type="button" onClick={() => adjustMinutes(5)} className="m3-chip px-3.5">
+            <button type="button" onClick={() => adjustMinutes(5)} className="ui-chip px-3.5">
               +5m
             </button>
           </div>
@@ -91,15 +79,14 @@ export function FocusView({ route }: { route: RouteEntry }) {
             href={routesConfig.channels.soverello.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="relative z-10 w-full m3-chip justify-center text-xs font-medium text-[var(--md-ink)]"
+            className="w-full ui-chip justify-center text-xs font-medium text-[var(--md-ink)]"
           >
             Launch Soverello 50m Focus Playlist on YouTube <ExternalIcon className="w-3.5 h-3.5" />
           </a>
         </div>
 
-        {/* Intention, Scratchpad & Quick Sound */}
-        <div className="space-y-5">
-          <div className="m3-card p-5 sm:p-6 space-y-4">
+        <div className="space-y-4">
+          <div className="ui-surface p-5 sm:p-6 space-y-4">
             <label htmlFor="intention-input" className="text-sm font-medium text-[var(--md-ink)] block">
               One intention for this block
             </label>
@@ -110,16 +97,16 @@ export function FocusView({ route }: { route: RouteEntry }) {
               value={s.intention}
               onChange={(e) => s.setIntention(e.target.value)}
               placeholder="e.g. Finish architecture draft without opening tabs"
-              className="m3-field"
+              className="ui-field"
             />
 
             <div>
               <button
                 type="button"
                 onClick={() => s.setScratchpadOpen(!s.scratchpadOpen)}
-                className="text-xs text-[var(--md-primary)] hover:underline"
+                className="text-xs text-[var(--md-primary)] hover:underline cursor-pointer bg-transparent border-0 p-0"
               >
-                {s.scratchpadOpen ? 'Hide Brain-Dump Scratchpad (Esc)' : '+ Park stray thoughts in local scratchpad'}
+                {s.scratchpadOpen ? 'Hide Scratchpad (Esc)' : '+ Park stray thoughts locally'}
               </button>
 
               {s.scratchpadOpen && (
@@ -127,22 +114,21 @@ export function FocusView({ route }: { route: RouteEntry }) {
                   rows={3}
                   value={s.scratchpad}
                   onChange={(e) => s.setScratchpad(e.target.value)}
-                  placeholder="Jot down distracting ideas here so you stay on task (stored strictly locally)..."
-                  className="m3-field mt-2.5 text-xs sm:text-sm"
+                  placeholder="Jot down distracting ideas here (saved strictly on device)..."
+                  className="ui-field mt-2.5 text-xs sm:text-sm"
                 />
               )}
             </div>
 
-            <div className="space-y-2.5 pt-2 border-t border-[var(--md-outline)]">
+            <div className="space-y-2.5 pt-3 border-t border-[var(--md-hairline)]">
               <div className="flex flex-wrap gap-2">
                 {POMODORO_PRESETS.map((p) => (
                   <button
                     key={p.label}
                     type="button"
+                    data-active={s.timerKind === 'focus' && s.timerTotalSec === p.min * 60}
                     onClick={() => s.startTimer('focus', p.min)}
-                    className={`m3-chip ${
-                      s.timerKind === 'focus' && s.timerTotalSec === p.min * 60 ? 'm3-chip-active' : ''
-                    }`}
+                    className="ui-chip"
                   >
                     {p.label}
                   </button>
@@ -161,8 +147,8 @@ export function FocusView({ route }: { route: RouteEntry }) {
             </div>
           </div>
 
-          <div className="m3-card-tonal p-5 sm:p-6 space-y-3">
-            <h2 className="m3-h2">Focus Soundscapes</h2>
+          <div className="ui-surface p-5 sm:p-6 space-y-3">
+            <h2 className="ui-title">Focus Soundscapes</h2>
             <div className="grid gap-2.5 sm:grid-cols-2">
               {[
                 { id: 'gamma-40', name: '40 Hz Pink Shimmer', desc: 'Analytical clarity' },
@@ -174,14 +160,14 @@ export function FocusView({ route }: { route: RouteEntry }) {
                   key={item.id}
                   type="button"
                   onClick={() => launchFocusAudio(item.id)}
-                  className={`text-left p-3.5 rounded-2xl border transition-colors ${
+                  className={`text-left p-4 rounded-2xl border-0 cursor-pointer transition-colors ${
                     s.activeSceneId === item.id
-                      ? 'bg-[var(--md-container)] border-transparent text-[var(--md-on-container)]'
-                      : 'bg-[var(--md-surface-card)] border-[var(--md-outline)] hover:border-[var(--md-outline-strong)]'
+                      ? 'bg-[var(--md-container)] text-[var(--md-on-container)]'
+                      : 'bg-[var(--md-surface)] hover:bg-[var(--md-surface-high)] text-[var(--md-ink)]'
                   }`}
                 >
                   <span className="text-xs font-medium block">{item.name}</span>
-                  <span className="text-[11px] opacity-80">{item.desc}</span>
+                  <span className="text-[11px] opacity-75">{item.desc}</span>
                 </button>
               ))}
             </div>

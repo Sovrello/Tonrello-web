@@ -39,7 +39,7 @@ export function M3Slider({
         value={value}
         style={style}
         onChange={(e) => onChange(parseFloat(e.target.value))}
-        className="m3-slider"
+        className="ui-slider"
       />
     </label>
   );

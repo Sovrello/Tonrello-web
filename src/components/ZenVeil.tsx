@@ -35,18 +35,16 @@ export function ZenVeil() {
       aria-modal="true"
       aria-label="Zen Veil focus and sleep blackout mode"
       className={`fixed inset-0 z-50 flex flex-col items-center justify-between px-6 py-10 safe-bottom-bar ${
-        isSleepBlackout
-          ? 'bg-black text-[#8B918E]'
-          : 'bg-[var(--md-bg)] text-[var(--md-ink)]'
+        isSleepBlackout ? 'bg-black text-[#8B918E]' : 'bg-[var(--md-bg)] text-[var(--md-ink)]'
       }`}
     >
-      <div className={`text-xs uppercase tracking-[0.2em] ${isSleepBlackout ? 'opacity-45' : 'text-[var(--md-muted)]'}`}>
+      <div className={`text-xs tracking-[0.2em] uppercase ${isSleepBlackout ? 'opacity-45' : 'text-[var(--md-muted)]'}`}>
         {isSleepBlackout ? clock : `Study Veil · ${clock}`}
       </div>
 
       <div className="flex flex-col items-center gap-6 text-center max-w-md">
         {!isSleepBlackout && intention.trim() && (
-          <p className="font-serif-zen text-xl sm:text-2xl opacity-90">{intention}</p>
+          <p className="text-xl sm:text-2xl font-light tracking-tight opacity-90">{intention}</p>
         )}
 
         <EnsoRing
@@ -58,12 +56,12 @@ export function ZenVeil() {
       </div>
 
       <div className={`flex items-center gap-3 ${isSleepBlackout ? 'opacity-45 hover:opacity-100 transition-opacity' : ''}`}>
-        <button type="button" onClick={() => void togglePlay()} className="m3-btn m3-btn-tonal">
+        <button type="button" onClick={() => void togglePlay()} className="ui-btn ui-btn-tonal">
           {isPlaying ? <PauseIcon /> : <PlayIcon />}
           <span>{isPlaying ? 'Pause' : 'Play'}</span>
         </button>
 
-        <button type="button" onClick={() => toggleVeil(false)} className="m3-chip">
+        <button type="button" onClick={() => toggleVeil(false)} className="ui-chip">
           Exit Veil (Esc)
         </button>
       </div>

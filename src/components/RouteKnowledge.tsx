@@ -20,13 +20,13 @@ export function RouteKnowledge({ route }: { route: RouteEntry }) {
   const showNelvello = route.channel === 'nelvello' || route.channel === 'both';
 
   return (
-    <div className="space-y-4">
-      <div className={`grid gap-4 ${showSoverello && showNelvello ? 'md:grid-cols-2' : ''}`}>
+    <div className="space-y-8 pt-6">
+      <div className={`grid gap-3 ${showSoverello && showNelvello ? 'md:grid-cols-2' : ''}`}>
         {showSoverello && (
-          <div className="m3-card-tonal p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
+          <div className="ui-surface p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-0.5">
               <p className="text-sm font-medium text-[var(--md-ink)]">
-                {routesConfig.channels.soverello.name} · Focus Worlds
+                {routesConfig.channels.soverello.name} · Focus Playlists
               </p>
               <p className="text-xs text-[var(--md-muted)]">
                 {routesConfig.channels.soverello.tagline}
@@ -36,18 +36,18 @@ export function RouteKnowledge({ route }: { route: RouteEntry }) {
               href={routesConfig.channels.soverello.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="m3-btn m3-btn-tonal shrink-0 text-xs"
+              className="ui-btn ui-btn-tonal shrink-0 text-xs"
             >
-              Open Soverello <ExternalIcon className="w-3.5 h-3.5" />
+              Open <ExternalIcon className="w-3.5 h-3.5" />
             </a>
           </div>
         )}
 
         {showNelvello && (
-          <div className="m3-card-tonal p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
+          <div className="ui-surface p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-0.5">
               <p className="text-sm font-medium text-[var(--md-ink)]">
-                {routesConfig.channels.nelvello.name} · Sleep &amp; NSDR Worlds
+                {routesConfig.channels.nelvello.name} · Sleep Worlds
               </p>
               <p className="text-xs text-[var(--md-muted)]">
                 {routesConfig.channels.nelvello.tagline}
@@ -57,30 +57,30 @@ export function RouteKnowledge({ route }: { route: RouteEntry }) {
               href={routesConfig.channels.nelvello.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="m3-btn m3-btn-tonal shrink-0 text-xs"
+              className="ui-btn ui-btn-tonal shrink-0 text-xs"
             >
-              Open Nelvello <ExternalIcon className="w-3.5 h-3.5" />
+              Open <ExternalIcon className="w-3.5 h-3.5" />
             </a>
           </div>
         )}
       </div>
 
-      <section className="m3-card p-5 sm:p-6 space-y-4">
+      <section className="space-y-4 px-1">
         <div className="space-y-1.5">
-          <p className="m3-eyebrow">Replaces Free: {route.replaces}</p>
-          <p className="text-sm text-[var(--md-ink)] leading-relaxed">{route.capsule}</p>
+          <p className="ui-eyebrow text-[var(--md-primary)]">Replaces Free · {route.replaces}</p>
+          <p className="text-sm text-[var(--md-muted)] leading-relaxed">{route.capsule}</p>
         </div>
 
-        <div className="divide-y divide-[var(--md-outline)] border-t border-[var(--md-outline)]">
+        <div className="divide-y divide-[var(--md-hairline)] border-t border-[var(--md-hairline)]">
           {route.faqs.map((faq) => (
-            <details key={faq.q} className="group py-3">
+            <details key={faq.q} className="group py-3.5">
               <summary className="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-medium text-[var(--md-ink)]">
                 <span>{faq.q}</span>
                 <span className="text-[var(--md-muted)] text-base leading-none group-open:rotate-45 transition-transform">
                   +
                 </span>
               </summary>
-              <p className="mt-2 text-xs sm:text-sm text-[var(--md-muted)] leading-relaxed">
+              <p className="mt-2.5 text-xs sm:text-sm text-[var(--md-muted)] leading-relaxed">
                 {faq.a}
               </p>
             </details>

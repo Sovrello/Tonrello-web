@@ -3,6 +3,7 @@ import { BRAIN_BANDS, REPLACEMENTS, SCENES, WELCOME_CARDS } from '../core/preset
 import { useTonrelloStore, type EntStrength } from '../core/store';
 import type { EntrainmentMode, NatureLayer } from '../audio/TonrelloEngine';
 import type { MusicPace, MusicScale } from '../audio/GenerativeMusic';
+import { EnsoRing, formatClock } from '../components/EnsoRing';
 import { M3Slider } from '../components/Ui';
 import { PauseIcon, PlayIcon, TuneIcon } from '../components/Icons';
 import { RouteKnowledge, type RouteEntry } from '../components/RouteKnowledge';
@@ -55,7 +56,6 @@ export function StudioView({ route }: { route: RouteEntry }) {
     }
   };
 
-  // Single Nature Layer Focus + Unified Level
   const primaryNature: NatureLayer =
     (['rain', 'wind', 'coast', 'hearth'] as NatureLayer[]).reduce((best, cur) =>
       s.nature[cur] > s.nature[best] ? cur : best
@@ -116,15 +116,106 @@ export function StudioView({ route }: { route: RouteEntry }) {
   };
 
   return (
-    <div className="space-y-8">
-      {/* Compact Optional Welcome Strip (does NOT block Hero Player) */}
+    <div className="space-y-12">
+      {/* Open Breathing Hero Sanctuary (Zero Heavy Borders) */}
+      <section className="pt-2 sm:pt-4 flex flex-col items-center text-center space-y-8">
+        {/* Clean Mood Selector */}
+        <div className="ui-seg max-w-full overflow-x-auto">
+          {SCENES.slice(0, 6).map((scene) => (
+            <button
+              key={scene.id}
+              type="button"
+              data-active={s.activeSceneId === scene.id}
+              onClick={() => {
+                s.applyScene(scene.id);
+                if (!s.isPlaying) void s.togglePlay();
+              }}
+              className="ui-seg-item whitespace-nowrap"
+            >
+              {scene.name}
+            </button>
+          ))}
+        </div>
+
+        {/* Minimal Light-Weight Title */}
+        <div className="space-y-2 max-w-lg">
+          <p className="ui-eyebrow text-[var(--md-primary)]">
+            {route.path === '/' ? activeScene.tag : route.replaces.split('·')[0]}
+          </p>
+          <h1 className="ui-display">{route.path === '/' ? activeScene.name : route.h1}</h1>
+          <p className="text-sm text-[var(--md-muted)]">
+            {route.path === '/' ? activeScene.aim : route.subtitle}
+          </p>
+        </div>
+
+        {/* Binauro-Style Bioluminescent Orb Centerpiece */}
+        <EnsoRing
+          mode="ambient"
+          size={248}
+          playing={s.isPlaying}
+          centerLabel={
+            s.timerRunning && s.timerKind === 'sleep-fade'
+              ? formatClock(s.timerRemainingSec)
+              : undefined
+          }
+          onCenterClick={() => void s.togglePlay()}
+        />
+
+        {/* Slim Everyday Controls */}
+        <div className="w-full max-w-sm space-y-5">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => void s.togglePlay()}
+              className="ui-btn ui-btn-primary px-6"
+            >
+              {s.isPlaying ? <PauseIcon className="w-4 h-4" /> : <PlayIcon className="w-4 h-4" />}
+              <span>{s.isPlaying ? 'Pause' : 'Play'}</span>
+            </button>
+
+            <button
+              type="button"
+              data-active={s.nightSafe}
+              onClick={() => s.patchAudio({ nightSafe: !s.nightSafe })}
+              className="ui-chip"
+            >
+              {s.nightSafe ? 'Warm On' : 'Night Warm'}
+            </button>
+
+            <button
+              type="button"
+              data-active={s.timerRunning && s.timerKind === 'sleep-fade'}
+              onClick={() => s.startTimer('sleep-fade', 30, true)}
+              className="ui-chip"
+            >
+              30m Fade
+            </button>
+
+            <button
+              type="button"
+              data-active={tuneOpen}
+              onClick={() => setTuneOpen(!tuneOpen)}
+              aria-expanded={tuneOpen}
+              className="ui-chip"
+            >
+              <TuneIcon />
+              <span>Tune</span>
+            </button>
+          </div>
+
+          <M3Slider
+            label="Volume"
+            value={s.muted ? 0 : s.masterVolume}
+            onChange={(v) => s.patchAudio({ masterVolume: v, muted: false })}
+          />
+        </div>
+      </section>
+
+      {/* Quiet Optional Quick-Start Strip for New Visitors on '/' */}
       {showWelcome && (
-        <section className="m3-card-tonal p-5 sm:p-6 space-y-4">
+        <section className="ui-surface p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="m3-eyebrow">Quick Start</p>
-              <h2 className="m3-h2">What brings you here today?</h2>
-            </div>
+            <p className="ui-eyebrow">Quick Start Intentions</p>
             <div className="flex items-center gap-3">
               <label className="inline-flex items-center gap-2 text-xs text-[var(--md-muted)] cursor-pointer">
                 <input
@@ -135,8 +226,8 @@ export function StudioView({ route }: { route: RouteEntry }) {
                 />
                 Skip next time
               </label>
-              <button type="button" onClick={s.dismissWelcome} className="m3-chip text-xs px-3.5">
-                Hide
+              <button type="button" onClick={s.dismissWelcome} className="ui-chip min-h-[34px] px-3 text-xs">
+                Dismiss
               </button>
             </div>
           </div>
@@ -147,7 +238,7 @@ export function StudioView({ route }: { route: RouteEntry }) {
                 key={card.id}
                 type="button"
                 onClick={() => void launchWelcomeCard(card)}
-                className="text-left p-4 rounded-2xl bg-[var(--md-surface-card)] border border-[var(--md-outline)] hover:border-[var(--md-primary)] transition-colors space-y-1"
+                className="text-left p-4 rounded-2xl bg-[var(--md-surface)] hover:bg-[var(--md-surface-high)] border-0 cursor-pointer transition-colors space-y-1"
               >
                 <span className="text-sm font-medium text-[var(--md-ink)] block">{card.title}</span>
                 <span className="text-xs text-[var(--md-muted)] block">{card.desc}</span>
@@ -157,110 +248,26 @@ export function StudioView({ route }: { route: RouteEntry }) {
         </section>
       )}
 
-      {/* Binauro-Inspired Calm Hero Player */}
-      <section className="relative m3-card p-6 sm:p-10 overflow-hidden">
-        <div className="m3-ambient-aura" aria-hidden="true" />
-
-        <div className="relative z-10 flex flex-col items-center text-center max-w-xl mx-auto space-y-7">
-          {/* Mood Presets Row */}
-          <div className="flex flex-wrap justify-center gap-2">
-            {SCENES.slice(0, 6).map((scene) => (
-              <button
-                key={scene.id}
-                type="button"
-                onClick={() => {
-                  s.applyScene(scene.id);
-                  if (!s.isPlaying) void s.togglePlay();
-                }}
-                className={`m3-chip ${s.activeSceneId === scene.id ? 'm3-chip-active' : ''}`}
-              >
-                {scene.name}
-              </button>
-            ))}
-          </div>
-
-          {/* Title & Aim */}
-          <div className="space-y-2">
-            <p className="m3-eyebrow">
-              {route.path === '/' ? activeScene.tag : route.replaces.split('·')[0]}
-            </p>
-            <h1 className="m3-h1">
-              {route.path === '/' ? activeScene.name : route.h1}
-            </h1>
-            <p className="text-sm sm:text-base text-[var(--md-muted)]">
-              {route.path === '/' ? activeScene.aim : route.subtitle}
-            </p>
-          </div>
-
-          {/* Giant Material You Morphing Play / Pause FAB */}
-          <button
-            type="button"
-            data-playing={s.isPlaying}
-            onClick={() => void s.togglePlay()}
-            aria-label={s.isPlaying ? 'Pause soundscape' : 'Play soundscape'}
-            className="m3-fab"
-          >
-            {s.isPlaying ? <PauseIcon className="w-7 h-7" /> : <PlayIcon className="w-7 h-7 ml-0.5" />}
-          </button>
-
-          {/* Everyday Essential Controls (Volume + Timer + Night Warm + Tune Drawer) */}
-          <div className="w-full max-w-md space-y-4">
-            <M3Slider
-              label="Master Volume"
-              value={s.muted ? 0 : s.masterVolume}
-              onChange={(v) => s.patchAudio({ masterVolume: v, muted: false })}
-            />
-
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <button
-                type="button"
-                onClick={() => s.patchAudio({ nightSafe: !s.nightSafe })}
-                className={`m3-chip ${s.nightSafe ? 'm3-chip-active' : ''}`}
-              >
-                {s.nightSafe ? 'Night Warm On' : 'Night Warm'}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => s.startTimer('sleep-fade', 30, true)}
-                className={`m3-chip ${s.timerRunning && s.timerKind === 'sleep-fade' ? 'm3-chip-active' : ''}`}
-              >
-                30m Fade Timer
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setTuneOpen(!tuneOpen)}
-                aria-expanded={tuneOpen}
-                className={`m3-chip ${tuneOpen ? 'm3-chip-active' : ''}`}
-              >
-                <TuneIcon />
-                <span>{tuneOpen ? 'Hide Sound Tuning' : 'Tune Sound'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Progressive "Tune Sound" Drawer (4 Simple Macro Controls, Zero Cockpit Clutter) */}
+      {/* Progressive Borderless Tonal Tuning Sheet */}
       {tuneOpen && (
         <section className="grid gap-4 md:grid-cols-2">
-          {/* 1. Nature Space */}
-          <div className="m3-card-tonal p-5 space-y-4">
+          <div className="ui-surface p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="m3-h2">3D Nature Space</h2>
+              <h2 className="ui-title">3D Nature Space</h2>
               <div className="flex gap-1.5">
                 <button
                   type="button"
+                  data-active={Boolean(s.livingDrift)}
                   onClick={() => s.patchAudio({ livingDrift: !s.livingDrift })}
-                  className={`m3-chip min-h-[34px] px-3 text-xs ${s.livingDrift ? 'm3-chip-active' : ''}`}
+                  className="ui-chip min-h-[34px] px-3 text-xs"
                 >
                   {s.livingDrift ? 'Drift On' : 'Static'}
                 </button>
                 <button
                   type="button"
+                  data-active={s.ecoSpatial}
                   onClick={() => s.patchAudio({ ecoSpatial: !s.ecoSpatial })}
-                  className={`m3-chip min-h-[34px] px-3 text-xs ${s.ecoSpatial ? 'm3-chip-active' : ''}`}
+                  className="ui-chip min-h-[34px] px-3 text-xs"
                 >
                   {s.ecoSpatial ? 'Order 1 Eco' : 'Order 3'}
                 </button>
@@ -271,10 +278,9 @@ export function StudioView({ route }: { route: RouteEntry }) {
                 <button
                   key={item.key}
                   type="button"
+                  data-active={primaryNature === item.key && natureVolume > 0.05}
                   onClick={() => selectNature(item.key)}
-                  className={`m3-chip min-h-[36px] px-3.5 text-xs ${
-                    primaryNature === item.key && natureVolume > 0.05 ? 'm3-chip-active' : ''
-                  }`}
+                  className="ui-chip min-h-[36px] px-3.5 text-xs"
                 >
                   {item.label}
                 </button>
@@ -283,14 +289,14 @@ export function StudioView({ route }: { route: RouteEntry }) {
             <M3Slider label="Nature Blend" value={natureVolume} onChange={setNatureVolume} />
           </div>
 
-          {/* 2. Generative Zen Music */}
-          <div className="m3-card-tonal p-5 space-y-4">
+          <div className="ui-surface p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="m3-h2">Generative Zen Music</h2>
+              <h2 className="ui-title">Generative Music</h2>
               <button
                 type="button"
+                data-active={s.musicEnabled}
                 onClick={() => s.patchAudio({ musicEnabled: !s.musicEnabled })}
-                className={`m3-chip min-h-[34px] px-3 text-xs ${s.musicEnabled ? 'm3-chip-active' : ''}`}
+                className="ui-chip min-h-[34px] px-3.5 text-xs"
               >
                 {s.musicEnabled ? 'On' : 'Off'}
               </button>
@@ -300,10 +306,9 @@ export function StudioView({ route }: { route: RouteEntry }) {
                 <button
                   key={sc.id}
                   type="button"
+                  data-active={s.musicScale === sc.id && s.musicEnabled}
                   onClick={() => s.patchAudio({ musicScale: sc.id, musicEnabled: true })}
-                  className={`m3-chip min-h-[36px] px-3.5 text-xs ${
-                    s.musicScale === sc.id && s.musicEnabled ? 'm3-chip-active' : ''
-                  }`}
+                  className="ui-chip min-h-[36px] px-3.5 text-xs"
                 >
                   {sc.label}
                 </button>
@@ -314,10 +319,9 @@ export function StudioView({ route }: { route: RouteEntry }) {
                 <button
                   key={pItem.id}
                   type="button"
+                  data-active={s.musicPace === pItem.id && s.musicEnabled}
                   onClick={() => s.patchAudio({ musicPace: pItem.id, musicEnabled: true })}
-                  className={`m3-chip min-h-[34px] px-3 text-[11px] ${
-                    s.musicPace === pItem.id && s.musicEnabled ? 'm3-chip-active' : ''
-                  }`}
+                  className="ui-chip min-h-[34px] px-3 text-[11px]"
                 >
                   {pItem.label}
                 </button>
@@ -330,15 +334,15 @@ export function StudioView({ route }: { route: RouteEntry }) {
             />
           </div>
 
-          {/* 3. Neural Entrainment */}
-          <div className="m3-card-tonal p-5 space-y-4">
+          <div className="ui-surface p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="m3-h2">Neural Entrainment</h2>
+              <h2 className="ui-title">Neural Entrainment</h2>
               <div className="flex gap-1">
                 <button
                   type="button"
+                  data-active={s.multiMinRamp}
                   onClick={() => s.setMultiMinRamp(!s.multiMinRamp)}
-                  className={`m3-chip min-h-[34px] px-2.5 text-[11px] ${s.multiMinRamp ? 'm3-chip-active' : ''}`}
+                  className="ui-chip min-h-[34px] px-2.5 text-[11px]"
                 >
                   Ramp
                 </button>
@@ -346,10 +350,9 @@ export function StudioView({ route }: { route: RouteEntry }) {
                   <button
                     key={st}
                     type="button"
+                    data-active={s.entStrength === st}
                     onClick={() => s.setEntStrength(st)}
-                    className={`m3-chip min-h-[34px] px-2.5 text-[11px] capitalize ${
-                      s.entStrength === st ? 'm3-chip-active' : ''
-                    }`}
+                    className="ui-chip min-h-[34px] px-2.5 text-[11px] capitalize"
                   >
                     {st}
                   </button>
@@ -361,10 +364,9 @@ export function StudioView({ route }: { route: RouteEntry }) {
                 <button
                   key={m}
                   type="button"
+                  data-active={s.mode === m}
                   onClick={() => s.patchAudio({ mode: m })}
-                  className={`m3-chip min-h-[36px] px-3 text-xs capitalize ${
-                    s.mode === m ? 'm3-chip-active' : ''
-                  }`}
+                  className="ui-chip min-h-[36px] px-3 text-xs capitalize"
                 >
                   {m === 'hybrid' ? 'Hybrid' : m}
                 </button>
@@ -375,6 +377,7 @@ export function StudioView({ route }: { route: RouteEntry }) {
                 <button
                   key={band.id}
                   type="button"
+                  data-active={Math.abs(s.beatHz - band.hz) < 0.6 && s.mode !== 'off'}
                   onClick={() =>
                     s.patchAudio({
                       beatHz: band.hz,
@@ -382,9 +385,7 @@ export function StudioView({ route }: { route: RouteEntry }) {
                       mode: s.mode === 'off' ? 'hybrid' : s.mode,
                     })
                   }
-                  className={`m3-chip min-h-[34px] px-3 text-[11px] ${
-                    Math.abs(s.beatHz - band.hz) < 0.6 && s.mode !== 'off' ? 'm3-chip-active' : ''
-                  }`}
+                  className="ui-chip min-h-[34px] px-3 text-[11px]"
                 >
                   {band.label}
                 </button>
@@ -392,13 +393,13 @@ export function StudioView({ route }: { route: RouteEntry }) {
             </div>
           </div>
 
-          {/* 4. Spectral Noise Blanket */}
-          <div className="m3-card-tonal p-5 space-y-4">
+          <div className="ui-surface p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="m3-h2">Spectral Noise Blanket</h2>
+              <h2 className="ui-title">Spectral Noise Bed</h2>
               <div className="flex gap-1.5">
                 <button
                   type="button"
+                  data-active={s.gamma40 > 0.15}
                   onClick={() =>
                     s.patchAudio({
                       gamma40: s.gamma40 > 0.15 ? 0 : 0.75,
@@ -406,12 +407,13 @@ export function StudioView({ route }: { route: RouteEntry }) {
                       pinkLevel: s.gamma40 > 0.15 ? s.pinkLevel : Math.max(0.45, s.pinkLevel),
                     })
                   }
-                  className={`m3-chip min-h-[34px] px-3 text-xs ${s.gamma40 > 0.15 ? 'm3-chip-active' : ''}`}
+                  className="ui-chip min-h-[34px] px-3 text-xs"
                 >
                   40 Hz
                 </button>
                 <button
                   type="button"
+                  data-active={s.tide08 > 0.15}
                   onClick={() =>
                     s.patchAudio({
                       tide08: s.tide08 > 0.15 ? 0 : 0.65,
@@ -419,7 +421,7 @@ export function StudioView({ route }: { route: RouteEntry }) {
                       brownLevel: s.tide08 > 0.15 ? s.brownLevel : Math.max(0.5, s.brownLevel),
                     })
                   }
-                  className={`m3-chip min-h-[34px] px-3 text-xs ${s.tide08 > 0.15 ? 'm3-chip-active' : ''}`}
+                  className="ui-chip min-h-[34px] px-3 text-xs"
                 >
                   Slow Tide
                 </button>
@@ -435,10 +437,9 @@ export function StudioView({ route }: { route: RouteEntry }) {
                 <button
                   key={opt.id}
                   type="button"
+                  data-active={noiseType === opt.id}
                   onClick={() => setNoiseType(opt.id as 'off' | 'pink' | 'brown' | 'shield')}
-                  className={`m3-chip min-h-[36px] px-3.5 text-xs ${
-                    noiseType === opt.id ? 'm3-chip-active' : ''
-                  }`}
+                  className="ui-chip min-h-[36px] px-3.5 text-xs"
                 >
                   {opt.label}
                 </button>
@@ -450,30 +451,30 @@ export function StudioView({ route }: { route: RouteEntry }) {
       )}
 
       {/* Quiet Collapsible Subscription Replacement Comparison */}
-      <details className="m3-card p-5 sm:p-6 group">
+      <details className="ui-surface p-5 sm:p-6 group">
         <summary className="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="m3-eyebrow block">Zero Subscriptions</span>
-            <span className="font-serif-zen text-lg text-[var(--md-ink)]">
-              See what Tonrello replaces free ($0 vs ~$300–$450+/year)
+            <span className="ui-eyebrow text-[var(--md-primary)] block">Zero Subscriptions</span>
+            <span className="ui-title">
+              What Tonrello replaces free ($0 vs ~$300–$450+/year)
             </span>
           </div>
-          <span className="m3-chip min-h-[36px] px-4 text-xs">
+          <span className="ui-chip min-h-[36px] px-4 text-xs">
             <span className="group-open:hidden">Compare</span>
             <span className="hidden group-open:inline">Hide</span>
           </span>
         </summary>
 
-        <div className="overflow-x-auto mt-5 pt-4 border-t border-[var(--md-outline)]">
+        <div className="overflow-x-auto mt-5 pt-4 border-t border-[var(--md-hairline)]">
           <table className="w-full text-left text-xs sm:text-sm border-collapse">
             <thead>
-              <tr className="border-b border-[var(--md-outline)] text-[var(--md-muted)]">
+              <tr className="border-b border-[var(--md-hairline)] text-[var(--md-muted)]">
                 <th className="py-2 pr-4 font-medium">Capability</th>
                 <th className="py-2 pr-4 font-medium">Typical Paid Stack</th>
                 <th className="py-2 font-medium text-[var(--md-primary)]">Tonrello ($0)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--md-outline)]">
+            <tbody className="divide-y divide-[var(--md-hairline)]">
               {REPLACEMENTS.map((row) => (
                 <tr key={row.category}>
                   <td className="py-2.5 pr-4 font-medium text-[var(--md-ink)]">{row.category}</td>
