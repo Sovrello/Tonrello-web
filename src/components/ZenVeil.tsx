@@ -52,7 +52,7 @@ export function ZenVeil() {
         <EnsoRing
           mode={ensoMode}
           size={248}
-          hideDigits={hideDigits}
+          hideDigits={hideTimerDigits}
           minimalDot={isSleepBlackout && !breathRunning}
         />
       </div>
