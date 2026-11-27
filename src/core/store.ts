@@ -7,46 +7,78 @@ import {
   type EntrainmentMode,
   type NatureLayer,
 } from '../audio/TonrelloEngine';
-import type { MusicScale } from '../audio/GenerativeMusic';
+import type { MusicPace, MusicScale } from '../audio/GenerativeMusic';
 import { ROUTE_TO_SCENE, SCENES, type BreathProtocolId } from './presets';
 
 export type ThemeMode = 'dark' | 'light';
 export type TimerKind = 'focus' | 'meditation' | 'nsdr' | 'sleep-fade';
+export type EntStrength = 'subtle' | 'balanced' | 'deep';
+
+const STRENGTH_GAIN: Record<EntStrength, number> = {
+  subtle: 0.16,
+  balanced: 0.28,
+  deep: 0.42,
+};
 
 export interface TonrelloState extends EngineSnapshot {
   theme: ThemeMode;
   currentPath: string;
   veilOpen: boolean;
+  veilKind: 'focus' | 'sleep';
   isPlaying: boolean;
+  muted: boolean;
+  audioInterrupted: boolean;
   activeSceneId: string;
-  intention: string;
 
-  // Unified Session Timer (Focus / ADHD Arc / Meditation / NSDR / Sleep Fade)
+  skipWelcome: boolean;
+  welcomeDismissed: boolean;
+  intention: string;
+  scratchpad: string;
+  scratchpadOpen: boolean;
+  hideTimerDigits: boolean;
+  breathBreakAfterFocus: boolean;
+  entStrength: EntStrength;
+  multiMinRamp: boolean;
+
   timerKind: TimerKind;
   timerTotalSec: number;
   timerRemainingSec: number;
+  timerWarmupSec: number;
   timerRunning: boolean;
   bowlIntervalMin: number;
   timerAlertText: string | null;
 
-  // Breathwork Pacer
   breathProtocol: BreathProtocolId;
   breathRunning: boolean;
   breathAudioCues: boolean;
+  breathDurationMin: number;
+  breathRemainingSec: number;
 
-  // Actions
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   navigate: (path: string, syncPreset?: boolean) => void;
   syncRouteFromLocation: () => void;
-  toggleVeil: (force?: boolean) => void;
+  toggleVeil: (force?: boolean, kind?: 'focus' | 'sleep') => void;
+
+  setSkipWelcome: (skip: boolean) => void;
+  dismissWelcome: () => void;
 
   togglePlay: () => Promise<void>;
+  toggleMute: () => void;
+  setAudioInterrupted: (val: boolean) => void;
+  resumeInterruptedAudio: () => Promise<void>;
   applyScene: (sceneId: string) => void;
   patchAudio: (partial: Partial<EngineSnapshot>) => void;
   setNatureLevel: (layer: NatureLayer, val: number) => void;
+  setEntStrength: (strength: EntStrength) => void;
+  setMultiMinRamp: (enabled: boolean) => void;
 
   setIntention: (text: string) => void;
+  setScratchpad: (text: string) => void;
+  setScratchpadOpen: (open: boolean) => void;
+  setHideTimerDigits: (hide: boolean) => void;
+  setBreathBreakAfterFocus: (enabled: boolean) => void;
+
   startTimer: (kind: TimerKind, minutes: number, fadeSleepEntrainment?: boolean) => void;
   toggleTimerPause: () => void;
   resetTimer: () => void;
@@ -54,6 +86,7 @@ export interface TonrelloState extends EngineSnapshot {
   clearTimerAlert: () => void;
 
   setBreathProtocol: (id: BreathProtocolId) => void;
+  setBreathDurationMin: (min: number) => void;
   toggleBreath: (force?: boolean) => void;
   setBreathAudioCues: (enabled: boolean) => void;
 }
@@ -88,8 +121,10 @@ function applyThemeDom(theme: ThemeMode): void {
 function toSnapshot(s: TonrelloState): EngineSnapshot {
   return {
     masterVolume: s.masterVolume,
+    muted: s.muted,
     nightSafe: s.nightSafe,
     ecoSpatial: s.ecoSpatial,
+    livingDrift: s.livingDrift,
     mode: s.mode,
     carrierHz: s.carrierHz,
     beatHz: s.beatHz,
@@ -103,6 +138,7 @@ function toSnapshot(s: TonrelloState): EngineSnapshot {
     musicEnabled: s.musicEnabled,
     musicLevel: s.musicLevel,
     musicScale: s.musicScale,
+    musicPace: s.musicPace,
     musicPad: s.musicPad,
     musicPlucks: s.musicPlucks,
     musicBowls: s.musicBowls,
@@ -111,10 +147,10 @@ function toSnapshot(s: TonrelloState): EngineSnapshot {
 
 let tickerId: number | null = null;
 
-function syncTicker(running: boolean, tickFn: () => void): void {
-  if (running && tickerId === null && typeof window !== 'undefined') {
+function syncTicker(active: boolean, tickFn: () => void): void {
+  if (active && tickerId === null && typeof window !== 'undefined') {
     tickerId = window.setInterval(tickFn, 1000);
-  } else if (!running && tickerId !== null && typeof window !== 'undefined') {
+  } else if (!active && tickerId !== null && typeof window !== 'undefined') {
     window.clearInterval(tickerId);
     tickerId = null;
   }
@@ -125,66 +161,119 @@ const DEFAULT_SCENE = SCENES[0];
 export const useTonrelloStore = create<TonrelloState>()(
   persist(
     (set, get) => {
+      tonrelloEngine.setInterruptListener((interrupted) => {
+        set({ audioInterrupted: interrupted });
+      });
+
       const tick = () => {
         const s = get();
-        if (!s.timerRunning) {
-          syncTicker(false, tick);
-          return;
-        }
-        const next = Math.max(0, s.timerRemainingSec - 1);
+        let anyActive = false;
 
-        // Sleep fade-out attenuation during final 45 seconds
-        if (s.timerKind === 'sleep-fade' && next === 45 && s.isPlaying) {
-          tonrelloEngine.fadeOutMaster(45);
-        }
-
-        // Meditation interval singing bowls
-        if (
-          s.timerKind === 'meditation' &&
-          s.bowlIntervalMin > 0 &&
-          next > 0 &&
-          next < s.timerTotalSec
-        ) {
-          const elapsed = s.timerTotalSec - next;
-          if (elapsed % (s.bowlIntervalMin * 60) === 0) {
+        if (s.breathRunning && s.breathDurationMin > 0) {
+          anyActive = true;
+          const nextBreath = Math.max(0, s.breathRemainingSec - 1);
+          if (nextBreath === 0) {
             tonrelloEngine.strikeBowl();
-          }
-        }
-
-        if (next === 0) {
-          syncTicker(false, tick);
-          let alert = 'Focus block complete — take a breath.';
-          if (s.timerKind === 'nsdr') {
-            tonrelloEngine.triggerGentleWake();
-            alert = 'NSDR complete — rising gently.';
-          } else if (s.timerKind === 'meditation') {
-            tonrelloEngine.strikeBowl();
-            alert = 'Meditation sit complete.';
-          } else if (s.timerKind === 'sleep-fade') {
-            tonrelloEngine.pause();
-            set({ isPlaying: false });
-            alert = 'Sleep fade-out finished.';
+            set({
+              breathRunning: false,
+              breathRemainingSec: s.breathDurationMin * 60,
+            });
           } else {
-            tonrelloEngine.strikeBowl();
+            set({ breathRemainingSec: nextBreath });
           }
-          set({ timerRemainingSec: 0, timerRunning: false, timerAlertText: alert });
-          return;
         }
 
-        set({ timerRemainingSec: next });
+        if (s.timerRunning) {
+          anyActive = true;
+          if (s.timerWarmupSec > 0) {
+            const nextWarm = s.timerWarmupSec - 1;
+            if (nextWarm === 0) {
+              tonrelloEngine.strikeBowl();
+            }
+            set({ timerWarmupSec: nextWarm });
+          } else {
+            const next = Math.max(0, s.timerRemainingSec - 1);
+
+            // Guaranteed 3-minute smooth Sleep Fade-Out before AudioContext suspend
+            const fadeWindowSec = Math.min(180, Math.floor(s.timerTotalSec * 0.5));
+            if (s.timerKind === 'sleep-fade' && next === fadeWindowSec && s.isPlaying) {
+              tonrelloEngine.fadeOutMaster(fadeWindowSec);
+            }
+
+            if (
+              s.timerKind === 'meditation' &&
+              s.bowlIntervalMin > 0 &&
+              next > 0 &&
+              next < s.timerTotalSec
+            ) {
+              const elapsed = s.timerTotalSec - next;
+              if (elapsed % (s.bowlIntervalMin * 60) === 0) {
+                tonrelloEngine.strikeBowl();
+              }
+            }
+
+            if (next === 0) {
+              let alert = 'Focus block complete — take a breath.';
+              if (s.timerKind === 'nsdr') {
+                tonrelloEngine.triggerGentleWake();
+                alert = 'NSDR complete — rising gently.';
+              } else if (s.timerKind === 'meditation') {
+                tonrelloEngine.strikeBowl();
+                alert = 'Meditation sit complete.';
+              } else if (s.timerKind === 'sleep-fade') {
+                void tonrelloEngine.sleepSuspend();
+                set({ isPlaying: false });
+                alert = 'Sleep fade-out complete (AudioContext suspended).';
+              } else {
+                tonrelloEngine.strikeBowl();
+                if (s.breathBreakAfterFocus) {
+                  set({
+                    breathProtocol: 'sigh',
+                    breathDurationMin: 2,
+                    breathRemainingSec: 120,
+                    breathRunning: true,
+                  });
+                  alert = 'Focus block complete — 2-min Cyclic Sighing break started.';
+                }
+              }
+              set({ timerRemainingSec: 0, timerRunning: false, timerAlertText: alert });
+            } else {
+              set({ timerRemainingSec: next });
+            }
+          }
+        }
+
+        const latest = get();
+        syncTicker(latest.timerRunning || (latest.breathRunning && latest.breathDurationMin > 0), tick);
+        if (!anyActive && !latest.timerRunning && !latest.breathRunning) {
+          syncTicker(false, tick);
+        }
       };
 
       return {
         theme: getInitialTheme(),
         currentPath: typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/',
         veilOpen: false,
+        veilKind: 'focus',
         isPlaying: false,
+        muted: false,
+        audioInterrupted: false,
         activeSceneId: DEFAULT_SCENE.id,
+
+        skipWelcome: false,
+        welcomeDismissed: false,
         intention: '',
+        scratchpad: '',
+        scratchpadOpen: false,
+        hideTimerDigits: false,
+        breathBreakAfterFocus: false,
+        entStrength: 'balanced',
+        multiMinRamp: true,
 
         masterVolume: 0.72,
         nightSafe: false,
         ecoSpatial: false,
+        livingDrift: DEFAULT_SCENE.livingDrift,
         mode: DEFAULT_SCENE.mode as EntrainmentMode,
         carrierHz: DEFAULT_SCENE.carrierHz,
         beatHz: DEFAULT_SCENE.beatHz,
@@ -198,20 +287,24 @@ export const useTonrelloStore = create<TonrelloState>()(
         musicEnabled: DEFAULT_SCENE.musicEnabled,
         musicLevel: DEFAULT_SCENE.musicLevel,
         musicScale: DEFAULT_SCENE.musicScale as MusicScale,
+        musicPace: DEFAULT_SCENE.musicPace as MusicPace,
         musicPad: true,
         musicPlucks: true,
         musicBowls: true,
 
         timerKind: 'focus',
-        timerTotalSec: 25 * 60,
-        timerRemainingSec: 25 * 60,
+        timerTotalSec: 50 * 60,
+        timerRemainingSec: 50 * 60,
+        timerWarmupSec: 0,
         timerRunning: false,
         bowlIntervalMin: 5,
         timerAlertText: null,
 
-        breathProtocol: 'hrv',
+        breathProtocol: 'sigh',
         breathRunning: false,
         breathAudioCues: true,
+        breathDurationMin: 2,
+        breathRemainingSec: 120,
 
         setTheme: (theme) => {
           applyThemeDom(theme);
@@ -239,9 +332,9 @@ export const useTonrelloStore = create<TonrelloState>()(
             const mapped = ROUTE_TO_SCENE[route.presetHint];
             if (mapped) get().applyScene(mapped);
             if (route.presetHint === 'nsdr-nap') {
-              set({ timerKind: 'nsdr', timerTotalSec: 20 * 60, timerRemainingSec: 20 * 60, timerRunning: false });
+              set({ timerKind: 'nsdr', timerTotalSec: 20 * 60, timerRemainingSec: 20 * 60, timerWarmupSec: 0, timerRunning: false });
             } else if (route.presetHint === 'adhd-timer' || route.presetHint === 'pomodoro') {
-              set({ timerKind: 'focus', timerTotalSec: 25 * 60, timerRemainingSec: 25 * 60, timerRunning: false });
+              set({ timerKind: 'focus', timerTotalSec: 25 * 60, timerRemainingSec: 25 * 60, timerWarmupSec: 0, timerRunning: false });
             } else if (route.presetHint === 'hrv-breath') {
               set({ breathProtocol: 'hrv' });
             }
@@ -258,9 +351,20 @@ export const useTonrelloStore = create<TonrelloState>()(
           set({ currentPath: clean });
         },
 
-        toggleVeil: (force) => {
-          set((s) => ({ veilOpen: typeof force === 'boolean' ? force : !s.veilOpen }));
+        toggleVeil: (force, kind) => {
+          set((s) => {
+            const open = typeof force === 'boolean' ? force : !s.veilOpen;
+            const autoKind =
+              kind ??
+              (s.currentPath.startsWith('/calm') || s.timerKind === 'sleep-fade' || s.timerKind === 'meditation'
+                ? 'sleep'
+                : 'focus');
+            return { veilOpen: open, veilKind: autoKind };
+          });
         },
+
+        setSkipWelcome: (skip) => set({ skipWelcome: skip }),
+        dismissWelcome: () => set({ welcomeDismissed: true }),
 
         togglePlay: async () => {
           const s = get();
@@ -268,9 +372,22 @@ export const useTonrelloStore = create<TonrelloState>()(
             tonrelloEngine.pause();
             set({ isPlaying: false });
           } else {
+            set({ welcomeDismissed: true });
             await tonrelloEngine.start(toSnapshot(s));
             set({ isPlaying: true });
           }
+        },
+
+        toggleMute: () => {
+          set((s) => ({ muted: !s.muted }));
+          if (get().isPlaying) tonrelloEngine.applySnapshot(toSnapshot(get()));
+        },
+
+        setAudioInterrupted: (val) => set({ audioInterrupted: val }),
+
+        resumeInterruptedAudio: async () => {
+          await tonrelloEngine.recoverInterrupted();
+          if (get().isPlaying) tonrelloEngine.applySnapshot(toSnapshot(get()));
         },
 
         applyScene: (sceneId) => {
@@ -291,6 +408,8 @@ export const useTonrelloStore = create<TonrelloState>()(
             musicEnabled: scene.musicEnabled,
             musicLevel: scene.musicLevel,
             musicScale: scene.musicScale,
+            musicPace: scene.musicPace,
+            livingDrift: scene.livingDrift,
             nightSafe: scene.nightSafe ?? s.nightSafe,
           }));
           if (get().isPlaying) {
@@ -314,14 +433,33 @@ export const useTonrelloStore = create<TonrelloState>()(
           }
         },
 
+        setEntStrength: (strength) => {
+          const lvl = STRENGTH_GAIN[strength];
+          set({ entStrength: strength, entrainmentLevel: lvl });
+          if (get().isPlaying) tonrelloEngine.applySnapshot(toSnapshot(get()));
+        },
+
+        setMultiMinRamp: (enabled) => {
+          set({ multiMinRamp: enabled });
+          if (enabled && get().isPlaying && get().mode !== 'off') {
+            tonrelloEngine.startBeatRamp(Math.min(16, get().beatHz + 4), get().beatHz, 320);
+          }
+        },
+
         setIntention: (text) => set({ intention: text.slice(0, 90) }),
+        setScratchpad: (text) => set({ scratchpad: text.slice(0, 2000) }),
+        setScratchpadOpen: (open) => set({ scratchpadOpen: open }),
+        setHideTimerDigits: (hide) => set({ hideTimerDigits: hide }),
+        setBreathBreakAfterFocus: (enabled) => set({ breathBreakAfterFocus: enabled }),
 
         startTimer: (kind, minutes, fadeSleepEntrainment = false) => {
           const totalSec = Math.max(60, Math.round(minutes * 60));
+          const warmup = kind === 'meditation' ? 15 : 0;
           set({
             timerKind: kind,
             timerTotalSec: totalSec,
             timerRemainingSec: totalSec,
+            timerWarmupSec: warmup,
             timerRunning: true,
             timerAlertText: null,
           });
@@ -338,24 +476,34 @@ export const useTonrelloStore = create<TonrelloState>()(
           } else {
             set({ timerRunning: next, timerAlertText: null });
           }
-          syncTicker(next, tick);
+          syncTicker(next || get().breathRunning, tick);
         },
 
         resetTimer: () => {
-          syncTicker(false, tick);
           set((s) => ({
             timerRunning: false,
+            timerWarmupSec: 0,
             timerRemainingSec: s.timerTotalSec,
             timerAlertText: null,
           }));
+          if (!get().breathRunning) syncTicker(false, tick);
         },
 
         setBowlIntervalMin: (min) => set({ bowlIntervalMin: min }),
         clearTimerAlert: () => set({ timerAlertText: null }),
 
         setBreathProtocol: (id) => set({ breathProtocol: id }),
-        toggleBreath: (force) =>
-          set((s) => ({ breathRunning: typeof force === 'boolean' ? force : !s.breathRunning })),
+        setBreathDurationMin: (min) => set({ breathDurationMin: min, breathRemainingSec: min * 60 }),
+
+        toggleBreath: (force) => {
+          const next = typeof force === 'boolean' ? force : !get().breathRunning;
+          set((s) => ({
+            breathRunning: next,
+            breathRemainingSec: next && s.breathRemainingSec <= 0 ? s.breathDurationMin * 60 : s.breathRemainingSec,
+          }));
+          syncTicker(get().timerRunning || (next && get().breathDurationMin > 0), tick);
+        },
+
         setBreathAudioCues: (enabled) => set({ breathAudioCues: enabled }),
       };
     },
@@ -363,14 +511,18 @@ export const useTonrelloStore = create<TonrelloState>()(
       name: 'tonrello_studio_v1',
       partialize: (s) => ({
         theme: s.theme,
+        skipWelcome: s.skipWelcome,
         masterVolume: s.masterVolume,
         nightSafe: s.nightSafe,
         ecoSpatial: s.ecoSpatial,
+        livingDrift: s.livingDrift,
         activeSceneId: s.activeSceneId,
         mode: s.mode,
         carrierHz: s.carrierHz,
         beatHz: s.beatHz,
         entrainmentLevel: s.entrainmentLevel,
+        entStrength: s.entStrength,
+        multiMinRamp: s.multiMinRamp,
         pinkLevel: s.pinkLevel,
         brownLevel: s.brownLevel,
         speechShield: s.speechShield,
@@ -380,13 +532,18 @@ export const useTonrelloStore = create<TonrelloState>()(
         musicEnabled: s.musicEnabled,
         musicLevel: s.musicLevel,
         musicScale: s.musicScale,
+        musicPace: s.musicPace,
         musicPad: s.musicPad,
         musicPlucks: s.musicPlucks,
         musicBowls: s.musicBowls,
         intention: s.intention,
+        scratchpad: s.scratchpad,
+        hideTimerDigits: s.hideTimerDigits,
+        breathBreakAfterFocus: s.breathBreakAfterFocus,
         bowlIntervalMin: s.bowlIntervalMin,
         breathProtocol: s.breathProtocol,
         breathAudioCues: s.breathAudioCues,
+        breathDurationMin: s.breathDurationMin,
       }),
     }
   )

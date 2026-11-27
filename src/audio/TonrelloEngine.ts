@@ -1,13 +1,15 @@
 import type { OmnitoneRenderer } from 'omnitone';
-import { GenerativeMusic, type MusicScale } from './GenerativeMusic';
+import { GenerativeMusic, type MusicPace, type MusicScale } from './GenerativeMusic';
 
 export type EntrainmentMode = 'off' | 'binaural' | 'isochronic' | 'hybrid';
 export type NatureLayer = 'rain' | 'hearth' | 'wind' | 'coast';
 
 export interface EngineSnapshot {
   masterVolume: number;
+  muted?: boolean;
   nightSafe: boolean;
   ecoSpatial: boolean;
+  livingDrift?: boolean;
   mode: EntrainmentMode;
   carrierHz: number;
   beatHz: number;
@@ -21,6 +23,7 @@ export interface EngineSnapshot {
   musicEnabled: boolean;
   musicLevel: number;
   musicScale: MusicScale;
+  musicPace?: MusicPace;
   musicPad: boolean;
   musicPlucks: boolean;
   musicBowls: boolean;
@@ -55,6 +58,11 @@ class TonrelloEngine {
   private running = false;
   private lastSnapshot: EngineSnapshot | null = null;
   private listenersSetup = false;
+  private interruptListener: ((interrupted: boolean) => void) | null = null;
+
+  public setInterruptListener(cb: (interrupted: boolean) => void): void {
+    this.interruptListener = cb;
+  }
 
   private createEarlyReflectionsImpulse(ctx: AudioContext): AudioBuffer {
     const length = Math.floor(ctx.sampleRate * 0.45);
@@ -63,11 +71,9 @@ class TonrelloEngine {
       const data = buf.getChannelData(ch);
       for (let i = 0; i < length; i++) {
         const t = i / ctx.sampleRate;
-        const decay = Math.exp(-t * 8.5);
-        data[i] = (Math.random() * 2 - 1) * decay * 0.16;
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-t * 8.5) * 0.16;
       }
     }
-    // Crisp direct arrival impulse at sample 0 so sound remains natural
     buf.getChannelData(0)[0] = 0.85;
     buf.getChannelData(1)[0] = 0.85;
     return buf;
@@ -87,7 +93,6 @@ class TonrelloEngine {
         ctx.audioWorklet.addModule('/worklets/hoa3-encoder.worklet.js'),
       ]);
 
-      // Master Chain: Night-Safe Warm Shelf -> Safety Limiter -> Master Gain -> Destination
       const shelf = ctx.createBiquadFilter();
       shelf.type = 'lowpass';
       shelf.frequency.value = 18000;
@@ -107,18 +112,14 @@ class TonrelloEngine {
 
       shelf.connect(limiter).connect(master).connect(ctx.destination);
 
-      // Bus A & Procedural Nature Node: [2ch Precision Stereo, 4ch Nature Mono]
       const synth = new AudioWorkletNode(ctx, 'tonrello-synth', {
         numberOfInputs: 0,
         numberOfOutputs: 2,
         outputChannelCount: [2, 4],
       });
       this.synthNode = synth;
-
-      // Bus A directly to Master Chain (phase-locked, zero Ambisonics smear)
       synth.connect(shelf, 0);
 
-      // Bus B Spatial Hub (8 mono channels -> HOA Encoder -> Omnitone -> Early Reflections)
       const merger = ctx.createChannelMerger(8);
       this.merger = merger;
 
@@ -134,10 +135,8 @@ class TonrelloEngine {
       });
 
       this.music = new GenerativeMusic(ctx, merger);
-
       this.hoaOrder = ecoSpatial ? 1 : 3;
       await this.buildSpatialRenderer(this.hoaOrder);
-
       this.setupLifecycleListeners();
     })();
 
@@ -162,6 +161,10 @@ class TonrelloEngine {
     this.hoaNode = hoa;
     this.merger.connect(hoa);
 
+    if (this.lastSnapshot) {
+      hoa.port.postMessage({ livingDrift: this.lastSnapshot.livingDrift ?? true });
+    }
+
     const drySum = this.ctx.createGain();
     drySum.gain.value = 0.65;
 
@@ -176,9 +179,10 @@ class TonrelloEngine {
     try {
       const mod = await import('omnitone');
       const Omnitone = 'default' in mod ? mod.default : mod;
-      const renderer = order === 1
-        ? Omnitone.createFOARenderer(this.ctx)
-        : Omnitone.createHOARenderer(this.ctx, { ambisonicOrder: 3 });
+      const renderer =
+        order === 1
+          ? Omnitone.createFOARenderer(this.ctx)
+          : Omnitone.createHOARenderer(this.ctx, { ambisonicOrder: 3 });
 
       await renderer.initialize();
       hoa.connect(renderer.input);
@@ -186,7 +190,6 @@ class TonrelloEngine {
       renderer.output.connect(wetConv);
       this.omnitone = renderer;
     } catch {
-      // Safe stereo fallback if HRIR initialization fails on restricted devices
       hoa.connect(drySum);
     }
   }
@@ -196,8 +199,7 @@ class TonrelloEngine {
     if (this.cc0Loaded.has(layer) || this.cc0Attempted.has(layer)) return;
     this.cc0Attempted.add(layer);
 
-    const exts = ['webm', 'mp3'];
-    for (const ext of exts) {
+    for (const ext of ['webm', 'mp3']) {
       try {
         const res = await fetch(`/audio/${layer}.${ext}`);
         const ctype = res.headers.get('content-type') || '';
@@ -221,7 +223,7 @@ class TonrelloEngine {
         this.cc0Loaded.add(layer);
         return;
       } catch {
-        // Silently keep instant procedural fallback running
+        // Keep instant procedural fallback running cleanly
       }
     }
   }
@@ -231,13 +233,15 @@ class TonrelloEngine {
     await this.ensureInitialized(snapshot.ecoSpatial);
     if (!this.ctx || !this.masterGain) return;
 
-    if (this.ctx.state === 'suspended') {
+    if (this.ctx.state !== 'running') {
       await this.ctx.resume();
     }
 
     this.running = true;
+    this.interruptListener?.(false);
     this.applySnapshot(snapshot);
-    this.masterGain.gain.setTargetAtTime(snapshot.masterVolume, this.ctx.currentTime, 0.22);
+    const targetGain = snapshot.muted ? 0 : snapshot.masterVolume;
+    this.masterGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.22);
     this.music?.start();
 
     this.updateMediaSession(true);
@@ -246,12 +250,20 @@ class TonrelloEngine {
 
   public pause(): void {
     this.running = false;
+    this.interruptListener?.(false);
     if (this.ctx && this.masterGain) {
       this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.16);
     }
     this.music?.stop();
     this.updateMediaSession(false);
     this.releaseWakeLock();
+  }
+
+  public async sleepSuspend(): Promise<void> {
+    this.pause();
+    if (this.ctx && this.ctx.state === 'running') {
+      await this.ctx.suspend();
+    }
   }
 
   public applySnapshot(s: EngineSnapshot): void {
@@ -261,12 +273,15 @@ class TonrelloEngine {
     const now = this.ctx.currentTime;
 
     if (this.masterGain && this.running) {
-      this.masterGain.gain.setTargetAtTime(s.masterVolume, now, 0.08);
+      const target = s.muted ? 0 : s.masterVolume;
+      this.masterGain.gain.setTargetAtTime(target, now, 0.12);
     }
 
     if (this.nightShelf) {
       this.nightShelf.frequency.setTargetAtTime(s.nightSafe ? 2600 : 18000, now, 0.15);
     }
+
+    this.hoaNode?.port.postMessage({ livingDrift: s.livingDrift ?? true });
 
     const desiredOrder: 1 | 3 = s.ecoSpatial ? 1 : 3;
     if (desiredOrder !== this.hoaOrder) {
@@ -303,6 +318,7 @@ class TonrelloEngine {
       enabled: s.musicEnabled && this.running,
       level: s.musicLevel,
       scale: s.musicScale,
+      pace: s.musicPace ?? 'balanced',
       pad: s.musicPad,
       plucks: s.musicPlucks,
       bowls: s.musicBowls,
@@ -337,27 +353,45 @@ class TonrelloEngine {
     this.masterGain.gain.linearRampToValueAtTime(0.0001, now + Math.max(1, durationSec));
   }
 
+  public async recoverInterrupted(): Promise<void> {
+    if (this.ctx && this.ctx.state !== 'running') {
+      await this.ctx.resume();
+    }
+    if (this.ctx?.state === 'running') {
+      this.interruptListener?.(false);
+    }
+  }
+
   private setupLifecycleListeners(): void {
     if (this.listenersSetup) return;
     this.listenersSetup = true;
 
-    const recover = () => {
-      if (this.running && this.ctx && this.ctx.state !== 'running') {
-        void this.ctx.resume();
+    const tryResume = async () => {
+      if (!this.running || !this.ctx || this.ctx.state === 'running') return;
+      try {
+        await this.ctx.resume();
+        this.interruptListener?.((this.ctx.state as string) !== 'running');
+      } catch {
+        this.interruptListener?.(true);
       }
     };
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        recover();
+        void tryResume();
         if (this.running) void this.acquireWakeLock();
       }
     });
 
     if (this.ctx) {
       this.ctx.onstatechange = () => {
-        if (this.running && this.ctx && (this.ctx.state as string) === 'interrupted') {
-          void this.ctx.resume();
+        if (!this.running || !this.ctx) return;
+        const st = this.ctx.state as string;
+        if (st === 'interrupted' || st === 'suspended') {
+          this.interruptListener?.(true);
+          void tryResume();
+        } else if (st === 'running') {
+          this.interruptListener?.(false);
         }
       };
     }
@@ -388,7 +422,7 @@ class TonrelloEngine {
         });
       }
     } catch {
-      // Silently ignore when battery saver blocks Wake Lock
+      // Ignore if battery saver blocks Wake Lock
     }
   }
 

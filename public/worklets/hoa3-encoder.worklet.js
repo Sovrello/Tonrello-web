@@ -13,18 +13,26 @@ class Hoa3EncoderProcessor extends AudioWorkletProcessor {
     this.order = order;
     this.outChannels = order === 1 ? 4 : 16;
 
-    // 8 spatial inputs: 0 Rain, 1 Hearth, 2 Wind, 3 Coast, 4 PadL, 5 PadR, 6 Pluck/Bowl, 7 Cue
     this.numSources = 8;
     this.gains = Array.from({ length: 8 }, () => new Float32Array(16));
-
-    // Initial spherical positions (azimuth deg: +left/-right, elevation deg: +up/-down)
     this.az = new Float32Array([0, -18, 52, -58, 42, -42, -26, 0]);
     this.el = new Float32Array([55, -22, 10, -4, 18, 18, 22, 30]);
     this.orbitPhase = 0;
+    this.livingDrift = true;
 
     for (let s = 0; s < this.numSources; s++) {
       this.updateCoefficients(s, this.az[s], this.el[s]);
     }
+
+    this.port.onmessage = (e) => {
+      if (e.data && typeof e.data.livingDrift === 'boolean') {
+        this.livingDrift = e.data.livingDrift;
+        if (!this.livingDrift) {
+          this.updateCoefficients(2, this.az[2], this.el[2]);
+          this.updateCoefficients(6, this.az[6], this.el[6]);
+        }
+      }
+    };
   }
 
   updateCoefficients(idx, azDeg, elDeg) {
@@ -36,7 +44,6 @@ class Hoa3EncoderProcessor extends AudioWorkletProcessor {
     const z = Math.sin(theta);
 
     const g = this.gains[idx];
-    // ACN / SN3D Order 0 & 1
     g[0] = 1;
     g[1] = y;
     g[2] = z;
@@ -46,13 +53,11 @@ class Hoa3EncoderProcessor extends AudioWorkletProcessor {
       const xx = x * x;
       const yy = y * y;
       const zz = z * z;
-      // Order 2
       g[4] = SQRT3 * x * y;
       g[5] = SQRT3 * y * z;
       g[6] = 0.5 * (3 * zz - 1);
       g[7] = SQRT3 * x * z;
       g[8] = SQRT3_2 * (xx - yy);
-      // Order 3
       g[9] = SQRT10_4 * y * (3 * xx - yy);
       g[10] = SQRT15 * x * y * z;
       g[11] = SQRT6_4 * y * (5 * zz - 1);
@@ -75,12 +80,13 @@ class Hoa3EncoderProcessor extends AudioWorkletProcessor {
 
     if (!input || input.length === 0) return true;
 
-    // Subtle slow spherical orbit on Wind (ch 2) and Plucks/Bowls (ch 6)
-    this.orbitPhase += (nFrames / sampleRate) * 0.035;
-    if (this.orbitPhase >= 1) this.orbitPhase -= 1;
-    const angle = this.orbitPhase * TWO_PI;
-    this.updateCoefficients(2, Math.sin(angle) * 75, 10 + Math.cos(angle) * 8);
-    this.updateCoefficients(6, Math.cos(angle * 0.7) * 48, 22 + Math.sin(angle * 0.7) * 10);
+    if (this.livingDrift) {
+      this.orbitPhase += (nFrames / sampleRate) * 0.035;
+      if (this.orbitPhase >= 1) this.orbitPhase -= 1;
+      const angle = this.orbitPhase * TWO_PI;
+      this.updateCoefficients(2, Math.sin(angle) * 75, 10 + Math.cos(angle) * 8);
+      this.updateCoefficients(6, Math.cos(angle * 0.7) * 48, 22 + Math.sin(angle * 0.7) * 10);
+    }
 
     const activeInputs = Math.min(this.numSources, input.length);
     for (let s = 0; s < activeInputs; s++) {

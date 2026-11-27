@@ -5,12 +5,13 @@ import { PauseIcon, PlayIcon } from './Icons';
 
 export function ZenVeil() {
   const veilOpen = useTonrelloStore((s) => s.veilOpen);
+  const veilKind = useTonrelloStore((s) => s.veilKind);
   const toggleVeil = useTonrelloStore((s) => s.toggleVeil);
   const intention = useTonrelloStore((s) => s.intention);
   const isPlaying = useTonrelloStore((s) => s.isPlaying);
   const togglePlay = useTonrelloStore((s) => s.togglePlay);
-  const timerRunning = useTonrelloStore((s) => s.timerRunning);
   const breathRunning = useTonrelloStore((s) => s.breathRunning);
+  const hideTimerDigits = useTonrelloStore((s) => s.hideTimerDigits);
 
   const [clock, setClock] = useState(() =>
     new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -23,26 +24,9 @@ export function ZenVeil() {
     return () => window.clearInterval(id);
   }, []);
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const tag = target?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
-        return;
-      }
-      if (e.key === 'h' || e.key === 'H') {
-        e.preventDefault();
-        toggleVeil();
-      } else if (e.key === 'Escape' && veilOpen) {
-        toggleVeil(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [veilOpen, toggleVeil]);
-
   if (!veilOpen) return null;
 
+  const isSleepBlackout = veilKind === 'sleep';
   const ensoMode = breathRunning ? 'breath' : 'timer';
 
   return (
@@ -50,25 +34,32 @@ export function ZenVeil() {
       role="dialog"
       aria-modal="true"
       aria-label="Zen Veil focus and sleep blackout mode"
-      className="fixed inset-0 z-50 bg-[var(--bg-canvas)] text-[var(--ink-primary)] flex flex-col items-center justify-between px-6 py-10 safe-bottom-bar"
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-between px-6 py-10 safe-bottom-bar ${
+        isSleepBlackout
+          ? 'bg-black text-[#8B918E]'
+          : 'bg-[var(--bg-canvas)] text-[var(--ink-primary)]'
+      }`}
     >
-      <div className="text-xs uppercase tracking-[0.2em] text-[var(--ink-muted)]">
-        Zen Veil · {clock}
+      <div className={`text-xs uppercase tracking-[0.2em] ${isSleepBlackout ? 'opacity-45' : 'text-[var(--ink-muted)]'}`}>
+        {isSleepBlackout ? clock : `Study Veil · ${clock}`}
       </div>
 
       <div className="flex flex-col items-center gap-6 text-center max-w-md">
-        {intention.trim() && (
+        {!isSleepBlackout && intention.trim() && (
           <p className="font-serif-zen text-xl sm:text-2xl text-[var(--ink-primary)] opacity-90">
             {intention}
           </p>
         )}
 
-        {(timerRunning || breathRunning || ensoMode === 'timer') && (
-          <EnsoRing mode={ensoMode} size={248} />
-        )}
+        <EnsoRing
+          mode={ensoMode}
+          size={248}
+          hideDigits={hideTimerDigits}
+          minimalDot={isSleepBlackout && !breathRunning}
+        />
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className={`flex items-center gap-3 ${isSleepBlackout ? 'opacity-50 hover:opacity-100 transition-opacity' : ''}`}>
         <button
           type="button"
           onClick={() => void togglePlay()}

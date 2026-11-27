@@ -1,9 +1,11 @@
 export type MusicScale = 'hirajoshi' | 'pentatonic' | 'lydian' | 'drone';
+export type MusicPace = 'sparse' | 'balanced' | 'flowing';
 
 export interface MusicConfig {
   enabled: boolean;
   level: number;
   scale: MusicScale;
+  pace: MusicPace;
   pad: boolean;
   plucks: boolean;
   bowls: boolean;
@@ -39,6 +41,7 @@ export class GenerativeMusic {
     enabled: true,
     level: 0.4,
     scale: 'hirajoshi',
+    pace: 'balanced',
     pad: true,
     plucks: true,
     bowls: true,
@@ -59,7 +62,6 @@ export class GenerativeMusic {
     this.padR.connect(this.busOut);
     this.pluckOut.connect(this.busOut);
 
-    // Connect spatialized voices directly into ChannelMerger inputs 4..7 (Bus B 3OA)
     this.padL.connect(merger, 0, 4);
     this.padR.connect(merger, 0, 5);
     this.pluckOut.connect(merger, 0, 6);
@@ -101,18 +103,21 @@ export class GenerativeMusic {
         this.schedulePadChord(Math.max(this.ctx.currentTime + 0.05, this.padActiveUntil - 2.0));
       }
 
+      const paceMult =
+        this.config.pace === 'sparse' ? 1.85 : this.config.pace === 'flowing' ? 0.65 : 1.0;
+
       while (this.nextEventTime < horizon) {
         if (this.config.plucks) {
           this.schedulePluck(this.nextEventTime);
         }
-        const beatSec = this.config.scale === 'drone' ? 3.2 : 1.35 + ((this.step % 3) * 0.45);
-        this.nextEventTime += beatSec;
+        const baseSec = this.config.scale === 'drone' ? 3.2 : 1.35 + (this.step % 3) * 0.45;
+        this.nextEventTime += baseSec * paceMult;
         this.step += 1;
       }
 
       if (this.config.bowls && this.nextBowlTime < horizon) {
         this.scheduleBowl(this.nextBowlTime, 0.28);
-        this.nextBowlTime += 11.5 + (this.step % 4) * 2.5;
+        this.nextBowlTime += (11.5 + (this.step % 4) * 2.5) * paceMult;
       }
     }, 25);
   }
@@ -159,7 +164,8 @@ export class GenerativeMusic {
   }
 
   private schedulePluck(time: number): void {
-    if (Math.random() < 0.22) return; // Breath space between notes
+    const restChance = this.config.pace === 'sparse' ? 0.42 : this.config.pace === 'flowing' ? 0.1 : 0.24;
+    if (Math.random() < restChance) return;
     const intervals = SCALES[this.config.scale];
     const degree = intervals[Math.floor(Math.random() * intervals.length)];
     const hz = midiToHz(this.getRootHz(), degree + (Math.random() < 0.3 ? 12 : 0));

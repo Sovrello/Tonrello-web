@@ -7,6 +7,8 @@ interface EnsoRingProps {
   mode: 'timer' | 'breath';
   size?: number;
   compact?: boolean;
+  hideDigits?: boolean;
+  minimalDot?: boolean;
 }
 
 export function formatClock(totalSec: number): string {
@@ -15,18 +17,26 @@ export function formatClock(totalSec: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-export function EnsoRing({ mode, size = 236, compact = false }: EnsoRingProps) {
+export function EnsoRing({
+  mode,
+  size = 236,
+  compact = false,
+  hideDigits = false,
+  minimalDot = false,
+}: EnsoRingProps) {
   const timerTotalSec = useTonrelloStore((s) => s.timerTotalSec);
   const timerRemainingSec = useTonrelloStore((s) => s.timerRemainingSec);
+  const timerWarmupSec = useTonrelloStore((s) => s.timerWarmupSec);
   const timerKind = useTonrelloStore((s) => s.timerKind);
   const timerRunning = useTonrelloStore((s) => s.timerRunning);
 
   const breathProtocolId = useTonrelloStore((s) => s.breathProtocol);
   const breathRunning = useTonrelloStore((s) => s.breathRunning);
   const breathAudioCues = useTonrelloStore((s) => s.breathAudioCues);
+  const breathDurationMin = useTonrelloStore((s) => s.breathDurationMin);
+  const breathRemainingSec = useTonrelloStore((s) => s.breathRemainingSec);
 
   const protocol = BREATH_PROTOCOLS.find((p) => p.id === breathProtocolId) ?? BREATH_PROTOCOLS[0];
-
   const [breathText, setBreathText] = useState<string>(protocol.steps[0].label);
   const [breathSub, setBreathSub] = useState<string>(`${protocol.steps[0].sec}s`);
   const circleRef = useRef<SVGCircleElement | null>(null);
@@ -36,9 +46,7 @@ export function EnsoRing({ mode, size = 236, compact = false }: EnsoRingProps) {
     if (!breathRunning) {
       setBreathText('Ready');
       setBreathSub(protocol.name);
-      if (circleRef.current) {
-        circleRef.current.style.transform = 'scale(0.74)';
-      }
+      if (circleRef.current) circleRef.current.style.transform = 'scale(0.74)';
       return;
     }
 
@@ -63,22 +71,30 @@ export function EnsoRing({ mode, size = 236, compact = false }: EnsoRingProps) {
         triggerCue(stepIdx);
       } else {
         const t = Math.min(1, elapsedSec / step.sec);
-        // Smooth cosine easing for natural vagal respiratory rhythm
         const eased = 0.5 - 0.5 * Math.cos(Math.PI * t);
         const scale = step.fromScale + (step.toScale - step.fromScale) * eased;
         if (circleRef.current) {
           circleRef.current.style.transform = `scale(${scale.toFixed(4)})`;
         }
-        const rem = Math.max(0.1, step.sec - elapsedSec);
-        setBreathSub(`${rem.toFixed(1)}s`);
+        setBreathSub(`${Math.max(0.1, step.sec - elapsedSec).toFixed(1)}s`);
       }
-
       raf = window.requestAnimationFrame(frame);
     };
 
     raf = window.requestAnimationFrame(frame);
     return () => window.cancelAnimationFrame(raf);
   }, [mode, breathRunning, breathAudioCues, protocol]);
+
+  if (minimalDot) {
+    return (
+      <div className="flex flex-col items-center gap-3 select-none opacity-45">
+        <span className="w-3.5 h-3.5 rounded-full bg-[var(--accent)] animate-pulse" />
+        <span className="text-[11px] tracking-[0.2em] uppercase text-[var(--ink-muted)]">
+          {breathRunning ? breathText : timerRunning ? formatClock(timerRemainingSec) : 'Stillness'}
+        </span>
+      </div>
+    );
+  }
 
   const radius = 90;
   const circumference = 2 * Math.PI * radius;
@@ -89,7 +105,7 @@ export function EnsoRing({ mode, size = 236, compact = false }: EnsoRingProps) {
     timerKind === 'nsdr'
       ? 'NSDR · Gentle Wake'
       : timerKind === 'meditation'
-        ? 'Meditation Sit'
+        ? 'Stillness Sit'
         : timerKind === 'sleep-fade'
           ? 'Sleep Fade-Out'
           : 'Focus Block';
@@ -148,13 +164,23 @@ export function EnsoRing({ mode, size = 236, compact = false }: EnsoRingProps) {
         {mode === 'timer' ? (
           <>
             <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)] font-medium">
-              {kindLabel}
+              {timerWarmupSec > 0 ? 'Settle In' : kindLabel}
             </span>
-            <span className="font-serif-zen text-4xl sm:text-[2.6rem] font-normal tabular-nums mt-1 text-[var(--ink-primary)]">
-              {formatClock(timerRemainingSec)}
-            </span>
+            {timerWarmupSec > 0 ? (
+              <span className="font-serif-zen text-3xl sm:text-4xl font-normal tabular-nums mt-1 text-[var(--accent)]">
+                {timerWarmupSec}s
+              </span>
+            ) : !hideDigits ? (
+              <span className="font-serif-zen text-4xl sm:text-[2.6rem] font-normal tabular-nums mt-1 text-[var(--ink-primary)]">
+                {formatClock(timerRemainingSec)}
+              </span>
+            ) : (
+              <span className="font-serif-zen text-xl text-[var(--ink-primary)] mt-1">
+                {Math.ceil(timerRemainingSec / 60)}m left
+              </span>
+            )}
             <span className="text-xs text-[var(--ink-muted)] mt-1">
-              {timerRunning ? 'Running cleanly' : 'Paused'}
+              {timerRunning ? (timerWarmupSec > 0 ? 'Opening bell soon' : 'In flow') : 'Paused'}
             </span>
           </>
         ) : (
@@ -164,6 +190,7 @@ export function EnsoRing({ mode, size = 236, compact = false }: EnsoRingProps) {
             </span>
             <span className="text-xs text-[var(--ink-muted)] mt-1 tabular-nums">
               {breathSub}
+              {breathRunning && breathDurationMin > 0 ? ` · ${formatClock(breathRemainingSec)}` : ''}
             </span>
           </>
         )}
