@@ -2,15 +2,15 @@
 
 | Concern | Decision | Reason |
 |---|---|---|
-| Site framework | Astro 6 | Static-first route rendering and crawlable HTML |
+| Site framework | Astro 7 | Static-first route rendering and crawlable HTML |
 | Rendering | Static output | No server runtime is required |
 | Interactive UI | React 19 islands | Existing UI reuse with selective hydration |
-| Language | TypeScript | Typed feature logic and browser integrations |
+| Language | TypeScript 5.9 | Typed feature logic and browser integrations; pinned to the supported Astro checker peer range |
 | Styling | Tailwind CSS 4 | Existing design system and Vite integration |
 | Audio | Web Audio API + AudioWorklet | Low-level DSP and real-time scheduling |
-| Spatial audio | Existing Omnitone integration | Preserve the current HOA/binaural implementation pending validation |
-| State | Local React state; browser storage only where useful | Avoid unnecessary global state and remote persistence |
-| Tests | Astro check, TypeScript, Vitest, Playwright when configured | Static validation, unit and browser regression coverage |
+| Spatial audio | Omnitone 2 | Existing HOA/binaural integration; preserve pending device validation |
+| State | Local React state | Avoid unnecessary global state and remote persistence |
+| Tests | Astro check, TypeScript, Vitest | Static validation and unit regression coverage |
 | Hosting | Cloudflare Pages | Static asset hosting |
 
 ## Explicitly excluded

@@ -1,32 +1,17 @@
 {
-  "name": "Tonrello — Spatial Audio, Focus & Sleep Studio",
-  "short_name": "Tonrello",
-  "description": "Free on-device 3rd-Order Ambisonics nature, brainwave entrainment, ADHD visual time-timer, HRV breathing, and 90-minute sleep calculator.",
+  "name": "Sovrello — Independent Browser Instruments",
+  "short_name": "Sovrello",
+  "description": "A collection of independent browser-based instruments for focused work, sleep planning, breathing, meditation and immersive audio.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0E1113",
-  "theme_color": "#0E1113",
-  "categories": ["productivity", "health", "music", "lifestyle"],
+  "background_color": "#0b100e",
+  "theme_color": "#0b100e",
+  "categories": ["productivity", "music", "lifestyle"],
   "icons": [
-    {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/pwa-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/pwa-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/pwa-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

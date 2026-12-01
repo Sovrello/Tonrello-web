@@ -1,13 +1,13 @@
 # Sovrello
 
-Sovrello is a collection of independent, browser-based tools. Tonrello is its dedicated immersive-audio product.
+Sovrello is a collection of independent, browser-based instruments. Tonrello is its dedicated immersive-audio product.
 
 The site is a static Astro application. Interactive features run in the browser; there is no backend, API server, account system, database or payment flow.
 
 ## Requirements
 
-- Node.js 22.12 or newer
-- npm
+- Node.js 26.13.1 or newer in the Node 26 release line
+- npm 11 or newer
 
 ## Development
 
@@ -28,11 +28,9 @@ npm run build
 ## Repository structure
 
 - `src/pages/`: Astro routes, static page content and SEO metadata.
-- `src/features/`: independently owned product features; each feature owns its UI and local logic.
+- `src/features/`: independently owned product features and local UI logic.
 - `src/audio/`: Tonrello's browser audio engine, DSP contracts and adapters.
-- `src/components/`: presentation components shared across features.
 - `src/layouts/`: Astro page layouts.
-- `src/lib/`: framework-independent helpers.
 - `src/styles/`: global design tokens and styles.
 - `public/worklets/`: static AudioWorklet entry points loaded by the browser.
 - `docs/architecture/`: architectural constraints and decisions.
