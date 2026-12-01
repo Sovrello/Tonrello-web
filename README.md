@@ -1,28 +1,44 @@
-# Tonrello
+# Sovrello
 
-Tonrello is Sovrello's dedicated immersive audio sanctuary: original compositions, authored soundscapes and immersive listening.
+Sovrello is a collection of independent, browser-based tools. Tonrello is its dedicated immersive-audio product.
 
-The web application is migrating from a React/Vite single-page app to an Astro 6 static-first architecture. The existing audio engine is being preserved and moved incrementally; this is not a wholesale DSP rewrite.
+The site is a static Astro application. Interactive features run in the browser; there is no backend, API server, account system, database or payment flow.
 
 ## Requirements
-- Node.js >= 22.12
+
+- Node.js 22.12 or newer
 - npm
 
-## Commands
+## Development
+
 ```sh
 npm install
 npm run dev
-npm run check
-npm run build
-npm test
-npm run test:e2e
 ```
 
-## Architecture
-See [architecture overview](docs/architecture/README.md) and [technology decisions](docs/architecture/technology-decisions.md).
+## Validation
 
-## Product boundary
-Tonrello is an audio product, not a general utility hub. Focus timers, sleep calculators and other standalone utilities belong in separately named Sovrello products. They may optionally integrate Tonrello audio without depending on it.
+```sh
+npm run check
+npm run typecheck
+npm test
+npm run build
+```
 
-## Migration status
-The Astro foundation is being introduced alongside the legacy application. Existing React/Vite source is retained until listening functionality is migrated and verified. Do not remove legacy source based only on the presence of the new Astro shell.
+## Repository structure
+
+- `src/pages/`: Astro routes, static page content and SEO metadata.
+- `src/features/`: independently owned product features; each feature owns its UI and local logic.
+- `src/audio/`: Tonrello's browser audio engine, DSP contracts and adapters.
+- `src/components/`: presentation components shared across features.
+- `src/layouts/`: Astro page layouts.
+- `src/lib/`: framework-independent helpers.
+- `src/styles/`: global design tokens and styles.
+- `public/worklets/`: static AudioWorklet entry points loaded by the browser.
+- `docs/architecture/`: architectural constraints and decisions.
+
+## Architecture rules
+
+Astro renders crawlable HTML at build time. React is hydrated only for interactive features. Keep pure calculations independent of React, browser APIs and product UI. Keep audio processing out of presentation components. Do not add server adapters, backend services, authentication or remote persistence.
+
+See [architecture](docs/architecture/README.md) and [technology decisions](docs/architecture/technology-decisions.md).

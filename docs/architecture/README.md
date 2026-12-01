@@ -1,37 +1,54 @@
-# Tonrello architecture
+# Sovrello architecture
 
 ## Product boundary
-Tonrello is the immersive audio product within Sovrello. It is not the home for Pomodoro timers, sleep calculators, productivity dashboards or unrelated utilities. Those products will have separate identities and application experiences.
 
-## Runtime strategy
-- Astro 6 static output for content, navigation, metadata and public pages.
-- React islands only where complex client-side interaction is justified.
-- Web Audio API and AudioWorklet remain the real-time audio runtime.
-- No server adapter, database, authentication or edge compute until a demonstrated requirement exists.
-- Cloudflare Pages serves the static build.
+Sovrello is the parent brand and product directory. Its independent browser tools are Pomodoro, Sleep Planner, Breathing Pacer and Meditation Timer. Tonrello is the dedicated immersive-audio product, including original compositions, soundscapes, noise generation, speech masking and spatial audio.
 
-## Target structure
-```
+## Runtime model
+
+- Astro 6 generates static HTML and route output at build time.
+- React 19 is used selectively for interactive client-side islands.
+- TypeScript contains feature logic and browser integrations.
+- Web Audio API and AudioWorklet provide Tonrello's real-time audio runtime.
+- Cloudflare Pages serves static assets.
+- No backend, server adapter, API server, database, accounts, payments or remote persistence.
+
+## Source boundaries
+
+```text
 src/
-  audio/                 # domain audio engine, DSP, spatial renderers
-  components/            # framework-light shared presentation
-  content/               # typed soundscape and release metadata
+  pages/                 Astro routes and SEO
   features/
-    listening/            # playback session and controls
-    catalogue/            # browsing and discovery
-    spatial-audio/        # capability detection and rendering selection
-  layouts/
-  pages/
-  styles/
-legacy/                   # old React/Vite app retained during migration
-public/worklets/          # AudioWorklet entry points
+    pomodoro/            Pomodoro UI and logic
+    sleep-planner/       Bedtime calculations and UI
+    breathing/           Breathing patterns and pacer
+    meditation/          Session timer
+    tonrello/
+      listening/         Listening experience
+      sound-masking/     Future Tonrello masking interface
+      spatial-audio/     Future spatial-audio UI
+  audio/                 Audio engine, DSP, synthesis and renderer adapters
+  components/            Shared presentation only
+  layouts/               Astro layouts
+  lib/                   Framework-independent helpers
+  styles/                Global styles and tokens
+  types/                 Shared type declarations
+public/
+  worklets/              AudioWorklet entry-point assets
 ```
+
+## Dependency direction
+
+Pages may import features and layouts. Features may import shared presentation components and pure helpers. Shared components must not import product features. Tonrello UI may depend on the audio adapter; the audio engine must not depend on React or page components. Pure domain logic must not depend on the DOM.
 
 ## Client JavaScript policy
-Default to Astro-rendered HTML. Hydrate only the listening controls and other genuinely interactive audio components. Do not hydrate static editorial content, catalogue descriptions or navigation without a measured need.
 
-## Audio architecture
-Preserve the existing custom Web Audio implementation and Omnitone integration until objective listening, channel-order and device-compatibility tests justify changes. Do not replace bespoke DSP with a generic player library. Keep engine lifecycle independent from UI state. All playback starts from explicit user interaction.
+Default to Astro-rendered HTML. Hydrate only genuinely interactive tools. Do not hydrate static copy, product directories or navigation. Load spatial-rendering dependencies and AudioWorklet modules only after listening intent, and preserve explicit user activation for audio startup.
 
-## Migration policy
-The existing Vite/React implementation remains intact during the initial Astro foundation phase. Move audio modules and listening functionality incrementally. Do not remove legacy views until feature parity and regression coverage are demonstrated.
+## Audio constraints
+
+Preserve the custom Web Audio implementation and Omnitone integration until objective playback, channel-order and device-compatibility tests justify changes. Do not replace bespoke DSP with a generic player library. Distinguish stereo fallback, binaural headphone rendering and IAMF/Eclipsa compatibility; do not label IAMF as Dolby Atmos.
+
+## Quality gates
+
+Use unit tests for pure calculations and state transitions, component/browser tests for interactive behavior, and production-build checks for generated routes and static worklet assets.

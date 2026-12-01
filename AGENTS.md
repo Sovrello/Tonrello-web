@@ -1,12 +1,27 @@
 # Repository instructions
 
-- Tonrello is an immersive audio sanctuary, not a utility aggregator.
-- Preserve the audio engine and verify DSP before changing algorithms.
-- Prefer Astro-rendered HTML. Use React islands only for complex client interaction.
-- Keep the app static, ad-free, account-free and privacy-conscious unless a documented product decision changes this.
-- Never add unrelated focus, sleep calculator, productivity or wellness utility features to Tonrello.
-- Do not make medical or cognitive efficacy claims without evidence and review.
-- Keep Web Audio and AudioWorklet code behind explicit user interaction.
-- Run npm run check, npm run typecheck and npm run build after relevant changes.
-- Add unit/browser regression coverage for engine lifecycle, timers, routing and playback.
-- Never claim a build passed unless it was actually run.
+## Product and runtime
+
+- Sovrello is a static, browser-only product suite. There is no backend, API server, database, account system or payment flow.
+- Tonrello is the dedicated audio product. Do not move audio generation, noise generation, speech masking or spatial-audio features into unrelated utility products.
+- Keep all products in this repository and preserve the public URL structure under https://sovrello.com.
+
+## Architecture
+
+- Prefer Astro-rendered HTML for page content, navigation and SEO.
+- Use React islands only for interactions that need client-side state.
+- Keep each feature's components, hooks, domain logic and tests inside its own `src/features/<feature>/` directory.
+- Keep reusable presentation in `src/components/`; do not put product-specific behavior there.
+- Keep pure TypeScript logic independent of React and browser APIs.
+- Keep Tonrello's Web Audio, AudioWorklet, DSP and spatial-rendering implementation inside `src/audio/`.
+- AudioWorklet entry points must remain static assets under `public/worklets/`.
+- Do not add server adapters, API layers, authentication, databases or remote persistence.
+
+## Quality and safety
+
+- Preserve existing DSP behavior unless a concrete, tested requirement justifies changing it.
+- Create or resume AudioContext only after explicit user interaction.
+- Do not make unsupported medical, therapeutic or cognitive efficacy claims.
+- Add regression tests for timer transitions, calculations, route generation and audio lifecycle behavior.
+- Run `npm run check`, `npm run typecheck`, `npm test` and `npm run build` for relevant changes.
+- Never claim validation or deployment succeeded unless the corresponding run completed successfully.

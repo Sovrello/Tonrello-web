@@ -1,5 +1,16 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
-import { SleepPlanner } from '@features/tools/UtilityTools';
+import SleepPlanner from '@features/sleep-planner/SleepPlanner';
 ---
-<BaseLayout title="Sleep Planner & Bedtime Calculator | Sovrello" description="Plan a bedtime from your target wake-up time using adjustable sleep-duration estimates and sleep-onset time."><main class="page"><p class="eyebrow">Sovrello · Sleep planning</p><h1>Sleep Planner</h1><p class="lede">Work backwards from a wake-up time and compare several sleep-duration options. Account for the time you usually need to fall asleep.</p><SleepPlanner client:load/><article class="copy"><h2>Plan by sleep duration</h2><p>Sleep needs vary. This planner presents a range of durations rather than treating sleep as a sequence of exact 90-minute cycles. Use results as scheduling estimates, not medical guidance.</p></article></main></BaseLayout>
+<BaseLayout title="Sleep Planner & Bedtime Calculator | Sovrello" description="Plan a bedtime from your target wake-up time using adjustable sleep-duration estimates and sleep-onset time.">
+  <main class="page">
+    <p class="eyebrow">Sovrello · Sleep planning</p>
+    <h1>Sleep Planner</h1>
+    <p class="lede">Work backwards from a wake-up time and compare several sleep-duration options. Account for the time you usually need to fall asleep.</p>
+    <SleepPlanner client:load />
+    <article class="copy">
+      <h2>Plan by sleep duration</h2>
+      <p>Sleep needs vary. This planner presents a range of durations rather than treating sleep as a sequence of exact 90-minute cycles. Use results as scheduling estimates, not medical guidance.</p>
+    </article>
+  </main>
+</BaseLayout>
