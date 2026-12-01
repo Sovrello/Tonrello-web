@@ -23,20 +23,18 @@ const schema = { '@context':'https://schema.org', '@type':'WebApplication', name
 <script type="application/ld+json" set:html={JSON.stringify(schema)} />
 </head><body data-product={product?.key ?? 'home'} class:list={{ 'is-product': !!product, 'is-home': !product }}>
 <header class:list={['site-header', { 'product-header': !!product, 'home-header': !product }]}>
-  {#if product}
+  {product ? <>
     <a class="product-mark" href={product.home}>{product.name}</a>
     <a class="publisher-mark" href="/" aria-label="Sovrello, publisher">An independent instrument <span>by Sovrello</span></a>
-  {:else}
-    <a class="wordmark" href="/" aria-label="Sovrello home">SOVRELLO</a>
-  {/if}
+  </> : <a class="wordmark" href="/" aria-label="Sovrello home">SOVRELLO</a>}
 </header>
 <slot />
 <footer class:list={['site-footer', { 'product-footer': !!product }]}>
-  {#if product}
+  {product ? <>
     <span>{product.name} <span class="footer-separator">/</span> An independent browser instrument</span>
     <a href="/">Sovrello</a>
-  {:else}
+  </> : <>
     <span>Sovrello</span><span>Digital instruments, each with a singular purpose.</span>
-  {/if}
+  </>}
 </footer>
 </body></html>
