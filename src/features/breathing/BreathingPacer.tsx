@@ -47,7 +47,7 @@ export default function BreathingPacer() {
     const id = window.setInterval(tick, 100);
     tick();
     return () => window.clearInterval(id);
-  }, [active, phase, pattern, remaining]);
+  }, [active, phase, pattern]);
 
   const reset = () => {
     setActive(false);
