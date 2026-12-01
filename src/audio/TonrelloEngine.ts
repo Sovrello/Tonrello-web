@@ -1,33 +1,8 @@
 import type { OmnitoneRenderer } from 'omnitone';
-import { GenerativeMusic, type MusicPace, type MusicScale } from './GenerativeMusic';
+import { GenerativeMusic } from './GenerativeMusic';
 
-export type EntrainmentMode = 'off' | 'binaural' | 'isochronic' | 'hybrid';
-export type NatureLayer = 'rain' | 'hearth' | 'wind' | 'coast';
-
-export interface EngineSnapshot {
-  masterVolume: number;
-  muted?: boolean;
-  nightSafe: boolean;
-  ecoSpatial: boolean;
-  livingDrift?: boolean;
-  mode: EntrainmentMode;
-  carrierHz: number;
-  beatHz: number;
-  entrainmentLevel: number;
-  pinkLevel: number;
-  brownLevel: number;
-  speechShield: number;
-  gamma40: number;
-  tide08: number;
-  nature: Record<NatureLayer, number>;
-  musicEnabled: boolean;
-  musicLevel: number;
-  musicScale: MusicScale;
-  musicPace?: MusicPace;
-  musicPad: boolean;
-  musicPlucks: boolean;
-  musicBowls: boolean;
-}
+import type { EngineSnapshot, NatureLayer } from './types';
+export type { EngineSnapshot, EntrainmentMode, NatureLayer } from './types';
 
 const NATURE_META: Record<NatureLayer, { mergerCh: number }> = {
   rain: { mergerCh: 0 },
@@ -138,7 +113,30 @@ class TonrelloEngine {
       this.hoaOrder = ecoSpatial ? 1 : 3;
       await this.buildSpatialRenderer(this.hoaOrder);
       this.setupLifecycleListeners();
-    })();
+    })().catch(async (error: unknown) => {
+      // A rejected initialization must not poison every later playback attempt.
+      const failedContext = this.ctx;
+      this.ctx = null;
+      this.synthNode = null;
+      this.hoaNode = null;
+      this.omnitone = null;
+      this.merger = null;
+      this.natureGains = {};
+      this.nightShelf = null;
+      this.masterGain = null;
+      this.music = null;
+      this.listenersSetup = false;
+      this.initPromise = null;
+
+      if (failedContext && failedContext.state !== 'closed') {
+        try {
+          await failedContext.close();
+        } catch {
+          // Preserve the original initialization error.
+        }
+      }
+      throw error;
+    });
 
     return this.initPromise;
   }

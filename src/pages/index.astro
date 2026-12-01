@@ -1,0 +1,21 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+<BaseLayout>
+  <main class="mx-auto flex min-h-screen max-w-6xl flex-col px-6 py-8 md:px-10">
+    <header class="flex items-center justify-between border-b border-white/10 pb-6">
+      <a href="/" class="text-sm font-semibold tracking-[0.28em] text-[var(--tonrello-accent)]">TONRELLO</a>
+      <span class="text-xs tracking-[0.18em] text-[var(--tonrello-muted)]">AN IMMERSIVE AUDIO SANCTUARY</span>
+    </header>
+    <section class="flex flex-1 flex-col justify-center py-24">
+      <p class="mb-5 text-xs tracking-[0.3em] text-[var(--tonrello-accent)]">LISTEN WITH INTENTION</p>
+      <h1 class="max-w-3xl text-5xl leading-[1.08] font-light tracking-tight md:text-7xl">Sound, given space.</h1>
+      <p class="mt-7 max-w-xl text-lg leading-relaxed text-[var(--tonrello-muted)]">A dedicated home for original compositions, immersive soundscapes and carefully crafted listening environments.</p>
+      <div class="mt-12 flex flex-wrap gap-4">
+        <a href="/listen/" class="rounded-full bg-[var(--tonrello-accent)] px-7 py-3 text-sm font-medium text-[#151817]">Enter the listening room</a>
+        <a href="/about/" class="rounded-full border border-white/20 px-7 py-3 text-sm">About Tonrello</a>
+      </div>
+    </section>
+    <footer class="border-t border-white/10 pt-5 text-xs text-[var(--tonrello-muted)]">Independent listening. No account required.</footer>
+  </main>
+</BaseLayout>

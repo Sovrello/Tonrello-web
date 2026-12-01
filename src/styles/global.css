@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --tonrello-bg: #0e1113;
+  --tonrello-surface: #171c1f;
+  --tonrello-text: #f2f0e9;
+  --tonrello-muted: #a1aaa8;
+  --tonrello-accent: #c5b99a;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  background: var(--tonrello-bg);
+  color: var(--tonrello-text);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+html { min-width: 320px; background: var(--tonrello-bg); }
+body { margin: 0; min-height: 100vh; }
+button, a { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--tonrello-accent); outline-offset: 3px; }

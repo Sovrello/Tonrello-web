@@ -1,0 +1,22 @@
+---
+import '@styles/global.css';
+interface Props { title?: string; description?: string; }
+const { title = 'Tonrello — An Immersive Audio Sanctuary', description = 'Original soundscapes and immersive audio environments, crafted for attentive listening.' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://tonrello.com');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0e1113" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tonrello" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body><slot /></body>
+</html>
