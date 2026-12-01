@@ -12,31 +12,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Setup Node 24 LTS
+      - name: Setup Node 24
         uses: actions/setup-node@v7
         with:
-          node-version-file: '.node-version'
-          package-manager-cache: false
+          node-version: '24'
+          cache: npm
 
       - name: Install dependencies
+        run: npm install
+
+      - name: Astro validation and production build
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
+          npm run check
+          npm run typecheck
+          npm run build
 
-      - name: Typecheck, Vite 8 build & SEO prerender
-        run: npm run build
-
-      - name: Verify prerendered SEO & PWA output
+      - name: Verify static output and retained audio worklets
         run: |
           test -f dist/index.html
-          test -f dist/focus/adhd-time-timer/index.html
-          test -f dist/calm/sleep-cycle-calculator/index.html
-          test -f dist/sitemap.xml
-          test -f dist/robots.txt
-          test -f dist/llms.txt
+          test -f dist/about/index.html
+          test -f dist/listen/index.html
+          test -d dist/_assets
           test -f dist/worklets/tonrello-synth.worklet.js
           test -f dist/worklets/hoa3-encoder.worklet.js
 
