@@ -2,7 +2,7 @@
 import '@styles/global.css';
 interface Props { title: string; description?: string; brand?: string; }
 const { title, description = 'A focused browser-based instrument from Sovrello.', brand = 'Sovrello' } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://sovrello.com');
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://tonrello.pages.dev');
 const path = Astro.url.pathname;
 const product = path.startsWith('/pomodoro') ? { key:'pomodoro', name:'Pomodoro', home:'/pomodoro/' }
   : path.startsWith('/sleep-planner') ? { key:'sleep', name:'Sleep Planner', home:'/sleep-planner/' }
@@ -10,7 +10,7 @@ const product = path.startsWith('/pomodoro') ? { key:'pomodoro', name:'Pomodoro'
   : path.startsWith('/meditation') ? { key:'meditation', name:'Meditation', home:'/meditation/' }
   : path.startsWith('/tonrello') ? { key:'tonrello', name:'Tonrello', home:'/tonrello/' }
   : null;
-const schema = { '@context':'https://schema.org', '@type':'SoftwareApplication', name:title.split(' | ')[0], url:canonical.href, description, applicationCategory:'UtilitiesApplication', operatingSystem:'Any', isAccessibleForFree:true, publisher:{'@type':'Organization',name:'Sovrello',url:'https://sovrello.com/'} };
+const schema = { '@context':'https://schema.org', '@type':'SoftwareApplication', name:title.split(' | ')[0], url:canonical.href, description, applicationCategory:'UtilitiesApplication', operatingSystem:'Any', isAccessibleForFree:true, publisher:{'@type':'Organization',name:'Sovrello',url:'https://tonrello.pages.dev/'} };
 ---
 <!doctype html>
 <html lang="en"><head>

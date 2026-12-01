@@ -3,7 +3,7 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://sovrello.com',
+  site: 'https://tonrello.pages.dev',
   output: 'static',
   trailingSlash: 'always',
   redirects: { '/focus': '/pomodoro/', '/listen': '/tonrello/', '/about': '/tonrello/', '/tonrello/listen': '/tonrello/', '/tonrello/about': '/tonrello/' },
