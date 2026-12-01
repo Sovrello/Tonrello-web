@@ -200,3 +200,39 @@ body[data-product="meditation"] .panel { background: radial-gradient(ellipse at 
   .publisher-mark { max-width: 130px; line-height: 1.45; }
   .is-product .page { width: min(100% - 28px, 920px); }
 }
+
+/* Launch usability refinements */
+.timer-presets, .timer-actions, .timer-custom, .scene-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.timer-phase { margin: 0 0 22px; text-align: center; color: var(--muted); }
+.timer-actions { margin-bottom: 24px; }
+.timer-custom { align-items: end; gap: 12px; }
+.timer-custom label { min-width: min(180px, 100%); text-align: left; }
+.timer-custom .tool-button { align-self: end; }
+.tool-button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.tool-button:disabled { cursor: not-allowed; }
+.scene-picker { margin-top: 14px; }
+.scene-picker h3 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 550; }
+.scene-picker > p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+.scene-buttons { justify-content: flex-start; margin-top: 18px; }
+.studio-card small { display: block; line-height: 1.65; }
+.studio-control input[type="range"] { min-height: 24px; }
+.studio-control select, .tool-input { min-height: 46px; }
+.tool-button { min-height: 46px; }
+@media (max-width: 520px) {
+  .timer-custom { display: grid; grid-template-columns: 1fr 1fr; align-items: end; }
+  .timer-custom .tool-button { grid-column: 1 / -1; width: 100%; }
+  .timer-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .timer-actions .tool-button:last-child { grid-column: 1 / -1; }
+  .scene-buttons { display: grid; grid-template-columns: 1fr 1fr; }
+  .scene-buttons .tool-button { width: 100%; }
+}

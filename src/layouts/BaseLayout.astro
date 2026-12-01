@@ -4,22 +4,30 @@ interface Props { title: string; description?: string; brand?: string; }
 const { title, description = 'A focused browser-based instrument from Sovrello.', brand = 'Sovrello' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://tonrello.pages.dev');
 const path = Astro.url.pathname;
-const product = path.startsWith('/pomodoro') ? { key:'pomodoro', name:'Pomodoro', home:'/pomodoro/' }
-  : path.startsWith('/sleep-planner') ? { key:'sleep', name:'Sleep Planner', home:'/sleep-planner/' }
-  : path.startsWith('/breathing') ? { key:'breathing', name:'Breathing', home:'/breathing/' }
-  : path.startsWith('/meditation') ? { key:'meditation', name:'Meditation', home:'/meditation/' }
-  : path.startsWith('/tonrello') ? { key:'tonrello', name:'Tonrello', home:'/tonrello/' }
+const product = path.startsWith('/pomodoro') ? { key:'pomodoro', name:'Pomodoro', home:'/pomodoro/', theme:'#11100e' }
+  : path.startsWith('/sleep-planner') ? { key:'sleep', name:'Sleep Planner', home:'/sleep-planner/', theme:'#0b101a' }
+  : path.startsWith('/breathing') ? { key:'breathing', name:'Breathing', home:'/breathing/', theme:'#091411' }
+  : path.startsWith('/meditation') ? { key:'meditation', name:'Meditation', home:'/meditation/', theme:'#100e18' }
+  : path.startsWith('/tonrello') ? { key:'tonrello', name:'Tonrello', home:'/tonrello/', theme:'#0b100e' }
   : null;
-const schema = { '@context':'https://schema.org', '@type':'SoftwareApplication', name:title.split(' | ')[0], url:canonical.href, description, applicationCategory:'UtilitiesApplication', operatingSystem:'Any', isAccessibleForFree:true, publisher:{'@type':'Organization',name:'Sovrello',url:'https://tonrello.pages.dev/'} };
+const publisher = { '@type':'Organization', name:'Sovrello', url:'https://tonrello.pages.dev/' };
+const schema = product
+  ? { '@context':'https://schema.org', '@type':'SoftwareApplication', name:product.name, url:canonical.href, description, applicationCategory:product.key === 'tonrello' ? 'MultimediaApplication' : 'UtilitiesApplication', operatingSystem:'Any modern web browser', publisher }
+  : [
+      { '@context':'https://schema.org', '@type':'Organization', name:'Sovrello', url:'https://tonrello.pages.dev/' },
+      { '@context':'https://schema.org', '@type':'WebSite', name:'Sovrello', url:'https://tonrello.pages.dev/' }
+    ];
 ---
 <!doctype html>
 <html lang="en"><head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#0b100e" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content={product?.theme ?? '#0b100e'} />
+<meta name="color-scheme" content="dark" />
 <meta name="description" content={description} />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta name="application-name" content={brand} />
+<meta name="format-detection" content="telephone=no" />
 <link rel="canonical" href={canonical} />
 <link rel="icon" type="image/svg+xml" href="/icon.svg" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
