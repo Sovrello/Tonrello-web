@@ -1,4 +1,4 @@
-import type { EngineSnapshot } from '../TonrelloEngine';
+import type { EngineSnapshot } from '../types';
 
 /**
  * UI-independent contract for Tonrello's playback runtime.

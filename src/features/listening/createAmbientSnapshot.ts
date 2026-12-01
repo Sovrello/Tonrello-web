@@ -1,4 +1,4 @@
-import type { EngineSnapshot } from '../../audio/TonrelloEngine';
+import type { EngineSnapshot } from '../../audio/types';
 
 /** Conservative default scene used by the first Astro listening-room island. */
 export function createAmbientSnapshot(masterVolume: number): EngineSnapshot {
