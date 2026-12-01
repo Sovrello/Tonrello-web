@@ -8,6 +8,8 @@ const presets = [
 export default function PomodoroTimer() {
   const [work, setWork] = useState(25);
   const [rest, setRest] = useState(5);
+  const [draftWork, setDraftWork] = useState('25');
+  const [draftRest, setDraftRest] = useState('5');
   const [isBreak, setIsBreak] = useState(false);
   const [seconds, setSeconds] = useState(25 * 60);
   const [running, setRunning] = useState(false);
@@ -40,9 +42,22 @@ export default function PomodoroTimer() {
     deadline.current = null;
     setWork(nextWork);
     setRest(nextRest);
+    setDraftWork(String(nextWork));
+    setDraftRest(String(nextRest));
     setIsBreak(false);
     setSeconds(nextWork * 60);
   };
+
+  const applyCustom = () => {
+    const nextWork = Number(draftWork);
+    const nextRest = Number(draftRest);
+    if (!Number.isInteger(nextWork) || nextWork < 1 || nextWork > 180) return;
+    if (!Number.isInteger(nextRest) || nextRest < 1 || nextRest > 60) return;
+    selectDurations(nextWork, nextRest);
+  };
+
+  const customValid = Number.isInteger(Number(draftWork)) && Number(draftWork) >= 1 && Number(draftWork) <= 180
+    && Number.isInteger(Number(draftRest)) && Number(draftRest) >= 1 && Number(draftRest) <= 60;
 
   const toggleRunning = () => {
     if (running) {
@@ -79,33 +94,38 @@ export default function PomodoroTimer() {
 
   return (
     <section className="panel" aria-label="Pomodoro timer">
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
+      <div className="timer-presets" aria-label="Timer presets">
         {presets.map((preset) => (
-          <button className="tool-button secondary" key={preset.label} onClick={() => selectDurations(preset.work, preset.rest)}>
+          <button type="button" className="tool-button secondary" key={preset.label}
+            aria-pressed={work === preset.work && rest === preset.rest}
+            onClick={() => selectDurations(preset.work, preset.rest)}>
             {preset.label}
           </button>
         ))}
       </div>
       <div className="timer-display" role="timer" aria-live="off">{format(seconds)}</div>
-      <p style={{ textAlign: 'center', color: 'var(--muted)' }}>
+      <p className="timer-phase" aria-live="polite">
         {isBreak ? 'Break' : 'Focus session'} · {work} min focus / {rest} min break
       </p>
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <button className="tool-button" onClick={toggleRunning}>{running ? 'Pause' : 'Start'}</button>
-        <button className="tool-button secondary" onClick={reset}>Reset</button>
-        <button className="tool-button secondary" onClick={switchPhase}>Switch phase</button>
+      <div className="timer-actions">
+        <button type="button" className="tool-button" onClick={toggleRunning}>{running ? 'Pause' : 'Start'}</button>
+        <button type="button" className="tool-button secondary" onClick={reset}>Reset</button>
+        <button type="button" className="tool-button secondary" onClick={switchPhase}>Switch phase</button>
       </div>
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginTop: 24, flexWrap: 'wrap' }}>
+      <div className="timer-custom">
         <label>
           Focus minutes
-          <input className="tool-input" type="number" min="1" max="180" value={work}
-            onChange={(event) => selectDurations(Math.max(1, Math.min(180, Number(event.target.value) || 1)), rest)} />
+          <input className="tool-input" type="number" min="1" max="180" step="1" inputMode="numeric"
+            value={draftWork} onChange={(event) => setDraftWork(event.currentTarget.value)} />
         </label>
         <label>
           Break minutes
-          <input className="tool-input" type="number" min="1" max="60" value={rest}
-            onChange={(event) => selectDurations(work, Math.max(1, Math.min(60, Number(event.target.value) || 1)))} />
+          <input className="tool-input" type="number" min="1" max="60" step="1" inputMode="numeric"
+            value={draftRest} onChange={(event) => setDraftRest(event.currentTarget.value)} />
         </label>
+        <button type="button" className="tool-button secondary" onClick={applyCustom} disabled={!customValid}>
+          Apply custom times
+        </button>
       </div>
       <p className="copy" role="status">{seconds === 0 ? `${isBreak ? 'Break' : 'Focus'} finished. The next phase is ready.` : running ? 'Timer running.' : 'Timer paused.'}</p>
     </section>

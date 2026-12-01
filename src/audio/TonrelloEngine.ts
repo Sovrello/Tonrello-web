@@ -442,9 +442,9 @@ class TonrelloEngine {
   private updateMediaSession(playing: boolean): void {
     if (!('mediaSession' in navigator)) return;
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: 'Tonrello Spatial Studio',
-      artist: 'On-Device 3D Audio & Entrainment',
-      album: 'Soverello · Nelvello Sanctuary',
+      title: 'Tonrello Listening Sanctuary',
+      artist: 'Generative audio and spatial sound',
+      album: 'Tonrello',
     });
     navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
 

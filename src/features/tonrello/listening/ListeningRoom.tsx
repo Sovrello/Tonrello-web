@@ -10,6 +10,13 @@ const natureLabels: Record<NatureLayer, string> = {
   coast: 'Coast',
 };
 
+const scenes = {
+  rain: { volume: 0.48, pink: 0.08, brown: 0.08, speech: 0, nature: { rain: 0.68, hearth: 0, wind: 0.08, coast: 0 }, music: false, musicLevel: 0.2, mode: 'off' as EntrainmentMode, nightSafe: false, motion: 0.2, room: 0.32 },
+  focus: { volume: 0.42, pink: 0.12, brown: 0.08, speech: 0.16, nature: { rain: 0, hearth: 0, wind: 0, coast: 0 }, music: true, musicLevel: 0.18, mode: 'off' as EntrainmentMode, nightSafe: false, motion: 0.12, room: 0.08 },
+  night: { volume: 0.32, pink: 0.1, brown: 0.2, speech: 0, nature: { rain: 0.24, hearth: 0.08, wind: 0, coast: 0 }, music: false, musicLevel: 0.15, mode: 'off' as EntrainmentMode, nightSafe: true, motion: 0.08, room: 0.24 },
+  coast: { volume: 0.5, pink: 0, brown: 0, speech: 0, nature: { rain: 0, hearth: 0, wind: 0.24, coast: 0.48 }, music: true, musicLevel: 0.16, mode: 'off' as EntrainmentMode, nightSafe: false, motion: 0.72, room: 0.18 },
+};
+
 function LevelControl({ label, value, onChange, help }: {
   label: string;
   value: number;
@@ -105,7 +112,7 @@ export default function ListeningRoom() {
       }
     } catch (cause) {
       setPlaying(false);
-      setError(cause instanceof Error ? cause.message : 'Audio could not be started.');
+      setError(cause instanceof Error ? cause.message : 'Audio could not be started. Check browser audio support and try again.');
     } finally {
       setBusy(false);
     }
@@ -115,22 +122,48 @@ export default function ListeningRoom() {
     setNature((current) => ({ ...current, [layer]: value }));
   }
 
+  function applyScene(name: keyof typeof scenes) {
+    const scene = scenes[name];
+    setVolume(scene.volume);
+    setPink(scene.pink);
+    setBrown(scene.brown);
+    setSpeechShield(scene.speech);
+    setNature(scene.nature);
+    setMusicEnabled(scene.music);
+    setMusicLevel(scene.musicLevel);
+    setMode(scene.mode);
+    setNightSafe(scene.nightSafe);
+    setSpatialMotion(scene.motion);
+    setRoomMix(scene.room);
+  }
+
   return (
     <section aria-labelledby="listening-room-title" className="studio">
       <div className="studio-intro">
         <p className="eyebrow">TONRELLO · ON-DEVICE AUDIO</p>
         <h2 id="listening-room-title">Build your listening environment.</h2>
-        <p>Mix procedural sound layers, colored noise and original generative tones. Audio is generated in your browser; playback begins only after you press start.</p>
+        <p>Mix procedural sound layers, coloured noise and original generative tones. Audio is generated in your browser; playback begins only after you press start.</p>
         <div className="studio-actions">
           <button type="button" onClick={togglePlayback} disabled={busy} aria-pressed={playing} className="tool-button">
             {busy ? 'Starting…' : playing ? 'Pause audio' : 'Start listening'}
           </button>
           <LevelControl label="Master output" value={volume} onChange={setVolume} />
         </div>
-        <p className="copy" role="status" aria-live="polite">
+        <p className="copy" role={error ? 'alert' : 'status'} aria-live="polite">
           {error ? error : interrupted ? 'Audio was interrupted by the device. Press start to resume.' : playing ? 'Playing on this device.' : 'Playback stopped.'}
         </p>
       </div>
+
+      <section className="studio-card scene-picker" aria-label="Starting scenes">
+        <h3>Start with a scene</h3>
+        <p>Choose a starting mix, then adjust any control below.</p>
+        <div className="scene-buttons">
+          <button type="button" className="tool-button secondary" onClick={() => applyScene('rain')}>Rain room</button>
+          <button type="button" className="tool-button secondary" onClick={() => applyScene('focus')}>Quiet focus</button>
+          <button type="button" className="tool-button secondary" onClick={() => applyScene('night')}>Night</button>
+          <button type="button" className="tool-button secondary" onClick={() => applyScene('coast')}>Open coast</button>
+        </div>
+      </section>
 
       <div className="studio-grid">
         <section className="studio-card" aria-labelledby="noise-title">
