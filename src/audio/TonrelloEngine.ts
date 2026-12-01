@@ -1,5 +1,5 @@
 import type { OmnitoneRenderer } from 'omnitone';
-import { GenerativeMusic, type MusicPace, type MusicScale } from './GenerativeMusic';
+import { GenerativeMusic } from './GenerativeMusic';
 
 import type { EngineSnapshot, NatureLayer } from './types';
 export type { EngineSnapshot, EntrainmentMode, NatureLayer } from './types';
