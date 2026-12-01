@@ -5,14 +5,35 @@
     "jsxImportSource": "react",
     "baseUrl": ".",
     "paths": {
-      "@audio/*": ["src/audio/*"],
-      "@components/*": ["src/components/*"],
-      "@features/*": ["src/features/*"],
-      "@layouts/*": ["src/layouts/*"],
-      "@styles/*": ["src/styles/*"]
+      "@audio/*": [
+        "src/audio/*"
+      ],
+      "@components/*": [
+        "src/components/*"
+      ],
+      "@features/*": [
+        "src/features/*"
+      ],
+      "@layouts/*": [
+        "src/layouts/*"
+      ],
+      "@styles/*": [
+        "src/styles/*"
+      ]
     },
-    "types": ["astro/client"]
+    "types": [
+      "astro/client"
+    ]
   },
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "node_modules", "legacy"]
+  "include": [
+    ".astro/types.d.ts",
+    "**/*"
+  ],
+  "exclude": [
+    "dist",
+    "node_modules",
+    "legacy",
+    "vite.config.ts",
+    "src/main.tsx"
+  ]
 }
