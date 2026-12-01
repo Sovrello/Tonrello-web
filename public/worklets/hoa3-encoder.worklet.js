@@ -15,8 +15,12 @@ class Hoa3EncoderProcessor extends AudioWorkletProcessor {
 
     this.numSources = 8;
     this.gains = Array.from({ length: 8 }, () => new Float32Array(16));
-    this.az = new Float32Array([0, -18, 52, -58, 42, -42, -26, 0]);
-    this.el = new Float32Array([55, -22, 10, -4, 18, 18, 22, 30]);
+    this.baseAz = new Float32Array([0, -18, 52, -58, 42, -42, -26, 0]);
+    this.baseEl = new Float32Array([55, -22, 10, -4, 18, 18, 22, 30]);
+    this.az = new Float32Array(this.baseAz);
+    this.el = new Float32Array(this.baseEl);
+    this.rotation = 0;
+    this.motionDepth = 0.55;
     this.orbitWind = 0;
     this.orbitBowl = 0;
     this.livingDrift = true;
@@ -26,13 +30,10 @@ class Hoa3EncoderProcessor extends AudioWorkletProcessor {
     }
 
     this.port.onmessage = (e) => {
-      if (e.data && typeof e.data.livingDrift === 'boolean') {
-        this.livingDrift = e.data.livingDrift;
-        if (!this.livingDrift) {
-          this.updateCoefficients(2, this.az[2], this.el[2]);
-          this.updateCoefficients(6, this.az[6], this.el[6]);
-        }
-      }
+      if (!e.data) return;
+      if (typeof e.data.livingDrift === 'boolean') this.livingDrift = e.data.livingDrift;
+      if (Number.isFinite(e.data.rotation)) this.rotation = ((e.data.rotation % 360) + 360) % 360;
+      if (Number.isFinite(e.data.motionDepth)) this.motionDepth = Math.max(0, Math.min(1, e.data.motionDepth));
     };
   }
 
@@ -80,18 +81,24 @@ class Hoa3EncoderProcessor extends AudioWorkletProcessor {
     }
     if (!input || input.length === 0) return true;
 
-    // Independent phase accumulators prevent wrap discontinuity across channels
-    if (this.livingDrift) {
+    // Rotate the complete sound field; selected sources can orbit independently.
+    let windAz = 0, windEl = 0, bowlAz = 0, bowlEl = 0;
+    if (this.livingDrift && this.motionDepth > 0) {
       const dt = nFrames / sampleRate;
       this.orbitWind += dt * 0.035;
       this.orbitBowl += dt * 0.0245;
       if (this.orbitWind >= 1) this.orbitWind -= 1;
       if (this.orbitBowl >= 1) this.orbitBowl -= 1;
-
-      const aW = this.orbitWind * TWO_PI;
-      const aB = this.orbitBowl * TWO_PI;
-      this.updateCoefficients(2, Math.sin(aW) * 75, 10 + Math.cos(aW) * 8);
-      this.updateCoefficients(6, Math.cos(aB) * 48, 22 + Math.sin(aB) * 10);
+      const aW = this.orbitWind * TWO_PI, aB = this.orbitBowl * TWO_PI;
+      windAz = Math.sin(aW) * 75 * this.motionDepth;
+      windEl = Math.cos(aW) * 8 * this.motionDepth;
+      bowlAz = Math.cos(aB) * 48 * this.motionDepth;
+      bowlEl = Math.sin(aB) * 10 * this.motionDepth;
+    }
+    for (let s = 0; s < this.numSources; s++) {
+      const azOffset = s === 2 ? windAz : s === 6 ? bowlAz : 0;
+      const elOffset = s === 2 ? windEl : s === 6 ? bowlEl : 0;
+      this.updateCoefficients(s, this.baseAz[s] + this.rotation + azOffset, this.baseEl[s] + elOffset);
     }
 
     const activeInputs = Math.min(this.numSources, input.length);

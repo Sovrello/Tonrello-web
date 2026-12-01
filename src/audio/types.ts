@@ -24,4 +24,7 @@ export interface EngineSnapshot {
   musicPad: boolean;
   musicPlucks: boolean;
   musicBowls: boolean;
+  spatialRotation?: number;
+  spatialMotion?: number;
+  roomMix?: number;
 }

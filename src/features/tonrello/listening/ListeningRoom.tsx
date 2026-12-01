@@ -50,6 +50,9 @@ export default function ListeningRoom() {
   const [entrainmentLevel, setEntrainmentLevel] = useState(0.12);
   const [nightSafe, setNightSafe] = useState(false);
   const [ecoSpatial, setEcoSpatial] = useState(false);
+  const [spatialRotation, setSpatialRotation] = useState(0);
+  const [spatialMotion, setSpatialMotion] = useState(0.45);
+  const [roomMix, setRoomMix] = useState(0.28);
 
   const snapshot = useMemo<EngineSnapshot>(() => ({
     ...createAmbientSnapshot(volume),
@@ -69,8 +72,12 @@ export default function ListeningRoom() {
     entrainmentLevel: mode === 'off' ? 0 : entrainmentLevel,
     nightSafe,
     ecoSpatial,
+    spatialRotation,
+    spatialMotion,
+    roomMix,
   }), [volume, pink, brown, speechShield, nature, musicEnabled, musicLevel, musicScale,
-    musicPace, musicPad, musicPlucks, musicBowls, mode, beatHz, entrainmentLevel, nightSafe, ecoSpatial]);
+    musicPace, musicPad, musicPlucks, musicBowls, mode, beatHz, entrainmentLevel, nightSafe, ecoSpatial,
+    spatialRotation, spatialMotion, roomMix]);
 
   useEffect(() => {
     audioEngine.setInterruptListener(setInterrupted);
@@ -168,7 +175,16 @@ export default function ListeningRoom() {
         </section>
 
         <section className="studio-card" aria-labelledby="spatial-title">
-          <h3 id="spatial-title">Tone & spatial options</h3>
+          <h3 id="spatial-title">Spatial field & tone</h3>
+          <p>Rotate the encoded sound field, adjust source motion and blend in a short diffuse room response. Spatial rendering is binaural when the decoder loads successfully.</p>
+          <label className="studio-control"><span>Sound-field rotation · {Math.round(spatialRotation)}°</span>
+            <input type="range" min="0" max="360" step="1" value={spatialRotation}
+              onChange={(event) => setSpatialRotation(Number(event.currentTarget.value))} />
+          </label>
+          <LevelControl label="Orbital movement" value={spatialMotion} onChange={setSpatialMotion}
+            help="Controls the movement of wind and bowl layers around the listener." />
+          <LevelControl label="Room reflections" value={roomMix} onChange={setRoomMix}
+            help="Adds a short diffuse reflection tail; keep low for a more direct sound." />
           <label className="studio-control"><span>Entrainment mode</span>
             <select value={mode} onChange={(event) => setMode(event.currentTarget.value as EntrainmentMode)}>
               <option value="off">Off</option><option value="binaural">Binaural beat</option>
@@ -184,7 +200,7 @@ export default function ListeningRoom() {
             onChange={(event) => setNightSafe(event.currentTarget.checked)} /> Reduced high frequencies</label>
           <label className="studio-toggle"><input type="checkbox" checked={ecoSpatial}
             onChange={(event) => setEcoSpatial(event.currentTarget.checked)} /> Lower-cost first-order spatial rendering</label>
-          <small>Binaural beats require stereo headphones. Spatial rendering falls back to stereo when the renderer is unavailable.</small>
+          <small>Binaural beats and binaural spatial cues require stereo headphones. If the spatial decoder is unavailable, the signal falls back to the browser's stereo output.</small>
         </section>
       </div>
     </section>

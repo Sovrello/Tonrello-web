@@ -1,21 +1,12 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
+import ListeningRoom from '@features/tonrello/listening/ListeningRoom';
 ---
-<BaseLayout title="Tonrello | Immersive Audio & Soundscapes" description="Tonrello is Sovrello's browser-based audio studio for original generative music, immersive soundscapes, pink and brown noise, speech-band masking and spatial audio." brand="Tonrello">
-  <main class="page">
-    <p class="eyebrow">A Sovrello product</p>
-    <h1>Sound, given space.</h1>
-    <p class="lede">Tonrello is a browser-based listening studio for procedural soundscapes, colored noise, speech-band masking and original generative compositions. Audio is processed locally in your browser.</p>
-    <section class="card-grid" aria-label="Tonrello features">
-      <a class="product-card" href="/tonrello/listen/">
-        <h2>Listening Studio</h2>
-        <p>Mix rain, fire, wind and coast textures with pink noise, brown noise, speech-band emphasis, generative tones and spatial options.</p>
-      </a>
-      <a class="product-card" href="/tonrello/about/">
-        <h2>About Tonrello</h2>
-        <p>Learn about the audio engine, browser processing and design constraints.</p>
-      </a>
-    </section>
-    <p class="copy">Speech-band emphasis is an audio texture control, not a privacy or speech-removal system. Binaural effects require stereo headphones and vary by listener and playback hardware.</p>
+<BaseLayout title="Tonrello | Generative Audio Sanctuary" description="A browser-based sound sanctuary for generative music, spatial audio, ambient textures and carefully shaped listening environments." brand="Tonrello">
+  <main class="page tonrello-sanctuary">
+    <p class="eyebrow">TONRELLO / LISTENING SANCTUARY</p>
+    <h1>Enter a quieter kind of sound.</h1>
+    <p class="lede">A continuous listening space for generative compositions, evolving natural textures, coloured noise and spatial sound. Shape the atmosphere in real time; audio is synthesised and processed locally in your browser.</p>
+    <ListeningRoom client:load />
   </main>
 </BaseLayout>

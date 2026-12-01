@@ -26,6 +26,8 @@ class TonrelloEngine {
   private cc0Attempted = new Set<NatureLayer>();
 
   private nightShelf: BiquadFilterNode | null = null;
+  private spatialDryGain: GainNode | null = null;
+  private spatialWetGain: GainNode | null = null;
   private masterGain: GainNode | null = null;
   private music: GenerativeMusic | null = null;
 
@@ -123,6 +125,8 @@ class TonrelloEngine {
       this.merger = null;
       this.natureGains = {};
       this.nightShelf = null;
+      this.spatialDryGain = null;
+      this.spatialWetGain = null;
       this.masterGain = null;
       this.music = null;
       this.listenersSetup = false;
@@ -160,16 +164,18 @@ class TonrelloEngine {
     this.merger.connect(hoa);
 
     if (this.lastSnapshot) {
-      hoa.port.postMessage({ livingDrift: this.lastSnapshot.livingDrift ?? true });
+      hoa.port.postMessage({ livingDrift: this.lastSnapshot.livingDrift ?? true, rotation: this.lastSnapshot.spatialRotation ?? 0, motionDepth: this.lastSnapshot.spatialMotion ?? 0.55 });
     }
 
     const drySum = this.ctx.createGain();
-    drySum.gain.value = 0.65;
-
     const wetConv = this.ctx.createConvolver();
     wetConv.buffer = this.createEarlyReflectionsImpulse(this.ctx);
     const wetGain = this.ctx.createGain();
-    wetGain.gain.value = 0.28;
+    const roomMix = this.lastSnapshot?.roomMix ?? 0.28;
+    drySum.gain.value = 0.82 - roomMix * 0.18;
+    wetGain.gain.value = roomMix * 0.42;
+    this.spatialDryGain = drySum;
+    this.spatialWetGain = wetGain;
 
     drySum.connect(this.nightShelf);
     wetConv.connect(wetGain).connect(this.nightShelf);
@@ -294,8 +300,10 @@ class TonrelloEngine {
     if (this.nightShelf) {
       this.nightShelf.frequency.setTargetAtTime(s.nightSafe ? 2600 : 18000, now, 0.15);
     }
-
-    this.hoaNode?.port.postMessage({ livingDrift: s.livingDrift ?? true });
+    const roomMix = Math.max(0, Math.min(1, s.roomMix ?? 0.28));
+    this.spatialDryGain?.gain.setTargetAtTime(0.82 - roomMix * 0.18, now, 0.2);
+    this.spatialWetGain?.gain.setTargetAtTime(roomMix * 0.42, now, 0.2);
+    this.hoaNode?.port.postMessage({ livingDrift: s.livingDrift ?? true, rotation: s.spatialRotation ?? 0, motionDepth: s.spatialMotion ?? 0.55 });
 
     const desiredOrder: 1 | 3 = s.ecoSpatial ? 1 : 3;
     if (desiredOrder !== this.hoaOrder) {

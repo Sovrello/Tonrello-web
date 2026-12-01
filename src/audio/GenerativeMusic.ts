@@ -35,6 +35,8 @@ export class GenerativeMusic {
   private nextBowlTime = 0;
   private padActiveUntil = 0;
   private step = 0;
+  private phraseAnchor = 0;
+  private readonly motif = [0, 2, 1, 3, 2, 4, 1, 0];
 
   private config: MusicConfig = {
     enabled: true,
@@ -133,10 +135,13 @@ export class GenerativeMusic {
     this.padActiveUntil = startTime + dur;
     const root = this.getRootHz() * 0.5;
     const intervals = SCALES[this.config.scale];
+    const third = intervals.find((n) => n >= 3 && n <= 5) ?? intervals[Math.min(2, intervals.length - 1)];
     const fifth = intervals.includes(7) ? 7 : intervals[intervals.length - 1];
     const voices = [
-      { hz: root, out: this.padL, detune: -3 },
-      { hz: midiToHz(root, fifth), out: this.padR, detune: 3 },
+      { hz: root, out: this.padL, detune: -2, level: 0.12 },
+      { hz: midiToHz(root, third), out: this.padR, detune: 2, level: 0.075 },
+      { hz: midiToHz(root, fifth), out: this.padR, detune: -1, level: 0.065 },
+      { hz: root * 2, out: this.padL, detune: 1, level: 0.035 },
     ];
 
     for (const v of voices) {
@@ -151,8 +156,8 @@ export class GenerativeMusic {
       lp.frequency.setValueAtTime(520, startTime);
 
       env.gain.setValueAtTime(0.0001, startTime);
-      env.gain.linearRampToValueAtTime(0.16, startTime + 2.8);
-      env.gain.linearRampToValueAtTime(0.125, startTime + dur - 2.4);
+      env.gain.linearRampToValueAtTime(v.level, startTime + 2.8);
+      env.gain.linearRampToValueAtTime(v.level * 0.78, startTime + dur - 2.4);
       env.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
 
       osc.connect(lp).connect(env).connect(v.out);
@@ -170,8 +175,21 @@ export class GenerativeMusic {
     const restChance = this.config.pace === 'sparse' ? 0.42 : this.config.pace === 'flowing' ? 0.1 : 0.24;
     if (Math.random() < restChance) return;
     const intervals = SCALES[this.config.scale];
-    const degree = intervals[Math.floor(Math.random() * intervals.length)];
-    const hz = midiToHz(this.getRootHz(), degree + (Math.random() < 0.3 ? 12 : 0));
+    if (this.step % this.motif.length === 0) {
+      const weights = [0.3, 0.22, 0.18, 0.14, 0.1, 0.06];
+      const roll = Math.random();
+      let cumulative = 0;
+      this.phraseAnchor = 0;
+      for (let i = 0; i < Math.min(weights.length, intervals.length); i++) {
+        cumulative += weights[i];
+        if (roll <= cumulative) { this.phraseAnchor = i; break; }
+      }
+    }
+    const contour = this.motif[this.step % this.motif.length];
+    const variation = Math.random() < 0.24 ? (Math.random() < 0.5 ? -1 : 1) : 0;
+    const degreeIndex = (this.phraseAnchor + contour + variation + intervals.length) % intervals.length;
+    const degree = intervals[degreeIndex];
+    const hz = midiToHz(this.getRootHz(), degree + (Math.random() < 0.22 ? 12 : 0));
 
     const osc = this.ctx.createOscillator();
     const lp = this.ctx.createBiquadFilter();
@@ -185,8 +203,10 @@ export class GenerativeMusic {
     lp.frequency.exponentialRampToValueAtTime(Math.max(180, hz * 1.15), time + 1.8);
 
     env.gain.setValueAtTime(0.0001, time);
-    env.gain.linearRampToValueAtTime(0.18, time + 0.014);
-    env.gain.exponentialRampToValueAtTime(0.0001, time + 2.4);
+    const peak = 0.12 + Math.random() * 0.08;
+    const duration = 1.8 + Math.random() * 1.2;
+    env.gain.linearRampToValueAtTime(peak, time + 0.012 + Math.random() * 0.025);
+    env.gain.exponentialRampToValueAtTime(0.0001, time + duration);
 
     osc.connect(lp).connect(env).connect(this.pluckOut);
     osc.onended = () => {
@@ -195,7 +215,7 @@ export class GenerativeMusic {
       env.disconnect();
     };
     osc.start(time);
-    osc.stop(time + 2.45);
+    osc.stop(time + 3.1);
   }
 
   public scheduleBowl(time = this.ctx.currentTime + 0.03, strength = 0.35, useCueBus = false): void {
