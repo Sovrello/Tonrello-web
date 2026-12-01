@@ -1,0 +1,8 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PomodoroTimer from '@features/tools/PomodoroTimer';
+---
+<BaseLayout title="Free Pomodoro Timer Online | Sovrello" description="Use this free online Pomodoro timer to structure focused work and short breaks. Choose 25/5, 50/10 or custom intervals. No account required.">
+<main class="page"><p class="eyebrow">Sovrello · Time management</p><h1>Free Pomodoro Timer</h1><p class="lede">A simple online Pomodoro timer for focused work sessions and deliberate breaks. Start with the classic 25-minute focus interval or adjust the durations to suit your task.</p>
+<PomodoroTimer client:load/>
+<article class="copy"><h2>What is the Pomodoro Technique?</h2><p>The Pomodoro Technique alternates a defined work interval with a short break. A common starting pattern is 25 minutes of work followed by 5 minutes away from the task. Longer work intervals can also be useful when a task needs sustained attention.</p><h2>How to use this Pomodoro timer</h2><p>Choose an interval, start the countdown, and work on one task until the session ends. Take a break before starting another session. Use the custom controls when the standard interval does not fit your work.</p><h2>Does the timer require an account?</h2><p>No. The timer runs in your browser and does not require registration.</p></article></main></BaseLayout>

@@ -1,22 +1,22 @@
 ---
 import '@styles/global.css';
-interface Props { title?: string; description?: string; }
-const { title = 'Tonrello — An Immersive Audio Sanctuary', description = 'Original soundscapes and immersive audio environments, crafted for attentive listening.' } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://tonrello.com');
+interface Props { title: string; description?: string; brand?: string; }
+const { title, description = 'Independent digital tools from Sovrello.', brand = 'Sovrello' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://sovrello.com');
+const schema = { '@context':'https://schema.org', '@type':'WebApplication', name:title.split(' | ')[0], url:canonical.href, description, applicationCategory:'UtilitiesApplication', operatingSystem:'Any', isAccessibleForFree:true, publisher:{'@type':'Organization',name:'Sovrello',url:'https://sovrello.com/'} };
 ---
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0e1113" />
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Tonrello" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <title>{title}</title>
-  </head>
-  <body><slot /></body>
-</html>
+<html lang="en"><head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#101311" /><meta name="description" content={description} />
+<link rel="canonical" href={canonical} /><meta property="og:type" content="website" />
+<meta property="og:site_name" content={brand} /><meta property="og:title" content={title} />
+<meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
+<meta name="twitter:card" content="summary" /><title>{title}</title>
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+</head><body>
+<header class="site-header"><a class="wordmark" href="/">SOVRELLO</a><nav aria-label="Main navigation">
+<a href="/pomodoro/">Pomodoro</a><a href="/sleep-planner/">Sleep</a><a href="/breathing/">Breathing</a><a href="/meditation/">Meditation</a><a href="/tonrello/">Tonrello</a>
+</nav></header><slot />
+<footer class="site-footer"><a href="/">Sovrello</a><span>Independent tools. No account required.</span><a href="/tonrello/">Tonrello audio</a></footer>
+</body></html>
