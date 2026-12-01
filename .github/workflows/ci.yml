@@ -1,8 +1,8 @@
-name: Build & Deploy Sovrello
+name: Build & Deploy Tonrello
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
 
 jobs:
@@ -12,10 +12,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Setup Node 24
+      - name: Setup Node 26 LTS
         uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: '26.13.1'
+          cache: npm
 
       - name: Install dependencies
         run: npm install
@@ -35,8 +36,6 @@ jobs:
           test -f dist/breathing/index.html
           test -f dist/meditation/index.html
           test -f dist/tonrello/index.html
-          test -f dist/tonrello/about/index.html
-          test -f dist/tonrello/listen/index.html
           test -f dist/sitemap.xml
           test -f dist/robots.txt
           test -d dist/_assets

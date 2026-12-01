@@ -1,10 +1,10 @@
 {
-  "name": "sovrello-web",
+  "name": "tonrello-web",
   "private": true,
   "version": "2.1.0",
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=26.13.1"
   },
   "scripts": {
     "dev": "astro dev",
@@ -17,29 +17,22 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "omnitone": "^2.0.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "omnitone": "2.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.0",
-    "@astrojs/react": "^5.0.0",
-    "@playwright/test": "^1.55.0",
-    "@tailwindcss/vite": "^4.3.5",
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0",
-    "astro": "^6.4.0",
-    "prettier": "^3.6.0",
-    "prettier-plugin-astro": "^0.14.0",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.0",
-    "vitest": "^3.2.0"
-  },
-  "allowScripts": {
-    "esbuild@0.27.7": true,
-    "sharp@0.34.5": true
-  },
-  "overrides": {
-    "rollup": "4.69.1"
+    "@astrojs/check": "0.9.12",
+    "@astrojs/react": "7.1.9",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "astro": "7.4.13",
+    "prettier": "3.10.1",
+    "prettier-plugin-astro": "1.1.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   }
 }
