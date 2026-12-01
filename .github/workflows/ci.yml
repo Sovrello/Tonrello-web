@@ -35,6 +35,8 @@ jobs:
           test -f dist/breathing/index.html
           test -f dist/meditation/index.html
           test -f dist/tonrello/index.html
+          test -f dist/privacy/index.html
+          test -f dist/terms/index.html
           test -f dist/sitemap.xml
           test -f dist/robots.txt
           test -d dist/_assets
