@@ -26,13 +26,17 @@
   },
   "include": [
     ".astro/types.d.ts",
-    "**/*"
+    "src/env.d.ts",
+    "src/pages/**/*.astro",
+    "src/layouts/**/*.astro",
+    "src/features/**/*.ts",
+    "src/features/**/*.tsx",
+    "src/audio/**/*.ts",
+    "src/components/**/*.ts",
+    "src/components/**/*.tsx"
   ],
   "exclude": [
     "dist",
-    "node_modules",
-    "legacy",
-    "vite.config.ts",
-    "src/main.tsx"
+    "node_modules"
   ]
 }
