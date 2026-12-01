@@ -1,7 +1,7 @@
 ---
 import '@styles/global.css';
-interface Props { title: string; description: string; brand?: string; }
-const { title, description, brand = 'Sovrello' } = Astro.props;
+interface Props { title: string; description?: string; brand?: string; }
+const { title, description = 'Independent digital tools from Sovrello.', brand = 'Sovrello' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://sovrello.com');
 const schema = { '@context':'https://schema.org', '@type':'WebApplication', name:title.split(' | ')[0], url:canonical.href, description, applicationCategory:'UtilitiesApplication', operatingSystem:'Any', isAccessibleForFree:true, publisher:{'@type':'Organization',name:'Sovrello',url:'https://sovrello.com/'} };
 ---
