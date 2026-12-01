@@ -138,7 +138,30 @@ class TonrelloEngine {
       this.hoaOrder = ecoSpatial ? 1 : 3;
       await this.buildSpatialRenderer(this.hoaOrder);
       this.setupLifecycleListeners();
-    })();
+    })().catch(async (error: unknown) => {
+      // A rejected initialization must not poison every later playback attempt.
+      const failedContext = this.ctx;
+      this.ctx = null;
+      this.synthNode = null;
+      this.hoaNode = null;
+      this.omnitone = null;
+      this.merger = null;
+      this.natureGains = {};
+      this.nightShelf = null;
+      this.masterGain = null;
+      this.music = null;
+      this.listenersSetup = false;
+      this.initPromise = null;
+
+      if (failedContext && failedContext.state !== 'closed') {
+        try {
+          await failedContext.close();
+        } catch {
+          // Preserve the original initialization error.
+        }
+      }
+      throw error;
+    });
 
     return this.initPromise;
   }
