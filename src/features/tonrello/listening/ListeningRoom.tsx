@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { audioEngine } from '../../../audio/engine/TonrelloAudioAdapter';
 import { createAmbientSnapshot } from './createAmbientSnapshot';
-import { audioEngine } from '../../audio/engine/TonrelloAudioAdapter';
 
 export default function ListeningRoom() {
   const [playing, setPlaying] = useState(false);
@@ -31,7 +31,6 @@ export default function ListeningRoom() {
         audioEngine.pause();
         setPlaying(false);
       } else {
-        // AudioContext creation/resume occurs only in response to this user gesture.
         await audioEngine.start(snapshot);
         setPlaying(true);
       }

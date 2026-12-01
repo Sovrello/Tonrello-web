@@ -1,5 +1,16 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
-import { MeditationTimer } from '@features/tools/UtilityTools';
+import MeditationTimer from '@features/meditation/MeditationTimer';
 ---
-<BaseLayout title="Meditation Timer & Rest Sessions | Sovrello" description="A free meditation timer for quiet sitting, mindfulness and timed rest sessions. Choose a session length and use a browser countdown."><main class="page"><p class="eyebrow">Sovrello · Meditation & rest</p><h1>Meditation Timer</h1><p class="lede">Set a quiet session for meditation, mindfulness or intentional rest. Choose a duration and let the countdown mark the end.</p><MeditationTimer client:load/><article class="copy"><h2>A simple timer for quiet sessions</h2><p>Use the countdown for seated meditation, breathing practice or unstructured rest. It does not prescribe a technique or claim a clinical benefit. This timer does not include an NSDR audio guide.</p></article></main></BaseLayout>
+<BaseLayout title="Meditation Timer & Rest Sessions | Sovrello" description="A free meditation timer for quiet sitting, mindfulness and timed rest sessions. Choose a session length and use a browser countdown.">
+  <main class="page">
+    <p class="eyebrow">Sovrello · Meditation & rest</p>
+    <h1>Meditation Timer</h1>
+    <p class="lede">Set a quiet session for meditation, mindfulness or intentional rest. Choose a duration and let the countdown mark the end.</p>
+    <MeditationTimer client:load />
+    <article class="copy">
+      <h2>A simple timer for quiet sessions</h2>
+      <p>Use the countdown for seated meditation, breathing practice or unstructured rest. It does not prescribe a technique or claim a clinical benefit. This timer does not include an NSDR audio guide.</p>
+    </article>
+  </main>
+</BaseLayout>

@@ -4,25 +4,14 @@
     "jsx": "react-jsx",
     "jsxImportSource": "react",
     "paths": {
-      "@audio/*": [
-        "./src/audio/*"
-      ],
-      "@components/*": [
-        "./src/components/*"
-      ],
-      "@features/*": [
-        "./src/features/*"
-      ],
-      "@layouts/*": [
-        "./src/layouts/*"
-      ],
-      "@styles/*": [
-        "./src/styles/*"
-      ]
+      "@audio/*": ["./src/audio/*"],
+      "@components/*": ["./src/components/*"],
+      "@features/*": ["./src/features/*"],
+      "@layouts/*": ["./src/layouts/*"],
+      "@styles/*": ["./src/styles/*"],
+      "@lib/*": ["./src/lib/*"]
     },
-    "types": [
-      "astro/client"
-    ]
+    "types": ["astro/client"]
   },
   "include": [
     ".astro/types.d.ts",
@@ -33,8 +22,5 @@
     "src/features/**/*.tsx",
     "src/audio/**/*.ts"
   ],
-  "exclude": [
-    "dist",
-    "node_modules"
-  ]
+  "exclude": ["dist", "node_modules", "legacy"]
 }

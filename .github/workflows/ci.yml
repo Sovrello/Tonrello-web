@@ -1,4 +1,4 @@
-name: Build & Deploy Tonrello
+name: Build & Deploy Sovrello
 
 on:
   push:
@@ -20,18 +20,25 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Astro validation and production build
+      - name: Validate and build static site
         run: |
           npm run check
           npm run typecheck
           npm test
           npm run build
 
-      - name: Verify static output and retained audio worklets
+      - name: Verify generated routes and static audio worklets
         run: |
           test -f dist/index.html
-          test -f dist/about/index.html
-          test -f dist/listen/index.html
+          test -f dist/pomodoro/index.html
+          test -f dist/sleep-planner/index.html
+          test -f dist/breathing/index.html
+          test -f dist/meditation/index.html
+          test -f dist/tonrello/index.html
+          test -f dist/tonrello/about/index.html
+          test -f dist/tonrello/listen/index.html
+          test -f dist/sitemap.xml
+          test -f dist/robots.txt
           test -d dist/_assets
           test -f dist/worklets/tonrello-synth.worklet.js
           test -f dist/worklets/hoa3-encoder.worklet.js
