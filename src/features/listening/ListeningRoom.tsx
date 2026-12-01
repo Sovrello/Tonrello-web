@@ -1,31 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { EngineSnapshot } from '../../audio/TonrelloEngine';
+import { createAmbientSnapshot } from './createAmbientSnapshot';
 import { audioEngine } from '../../audio/engine/TonrelloAudioAdapter';
-
-const createSnapshot = (masterVolume: number): EngineSnapshot => ({
-  masterVolume,
-  muted: false,
-  nightSafe: false,
-  ecoSpatial: false,
-  livingDrift: true,
-  mode: 'off',
-  carrierHz: 220,
-  beatHz: 10,
-  entrainmentLevel: 0,
-  pinkLevel: 0.16,
-  brownLevel: 0.1,
-  speechShield: 0,
-  gamma40: 0,
-  tide08: 0,
-  nature: { rain: 0.42, hearth: 0, wind: 0.12, coast: 0 },
-  musicEnabled: false,
-  musicLevel: 0,
-  musicScale: 'pentatonic',
-  musicPace: 'sparse',
-  musicPad: false,
-  musicPlucks: false,
-  musicBowls: false,
-});
 
 export default function ListeningRoom() {
   const [playing, setPlaying] = useState(false);
@@ -33,7 +8,7 @@ export default function ListeningRoom() {
   const [busy, setBusy] = useState(false);
   const [interrupted, setInterrupted] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const snapshot = useMemo(() => createSnapshot(volume), [volume]);
+  const snapshot = useMemo(() => createAmbientSnapshot(volume), [volume]);
 
   useEffect(() => {
     audioEngine.setInterruptListener(setInterrupted);
