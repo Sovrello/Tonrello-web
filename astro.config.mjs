@@ -6,7 +6,7 @@ export default defineConfig({
   site: 'https://sovrello.com',
   output: 'static',
   trailingSlash: 'always',
-  redirects: { '/focus': '/pomodoro/', '/listen': '/tonrello/listen/', '/about': '/tonrello/about/' },
+  redirects: { '/focus': '/pomodoro/', '/listen': '/tonrello/', '/about': '/tonrello/', '/tonrello/listen': '/tonrello/', '/tonrello/about': '/tonrello/' },
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],

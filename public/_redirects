@@ -1,3 +1,7 @@
 /focus /pomodoro/ 301
-/listen /tonrello/listen/ 301
-/about /tonrello/about/ 301
+/listen /tonrello/ 301
+/listen/ /tonrello/ 301
+/about /tonrello/ 301
+/about/ /tonrello/ 301
+/tonrello/listen/ /tonrello/ 301
+/tonrello/about/ /tonrello/ 301

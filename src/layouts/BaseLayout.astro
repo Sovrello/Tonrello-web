@@ -10,17 +10,31 @@ const product = path.startsWith('/pomodoro') ? { key:'pomodoro', name:'Pomodoro'
   : path.startsWith('/meditation') ? { key:'meditation', name:'Meditation', home:'/meditation/' }
   : path.startsWith('/tonrello') ? { key:'tonrello', name:'Tonrello', home:'/tonrello/' }
   : null;
-const schema = { '@context':'https://schema.org', '@type':'WebApplication', name:title.split(' | ')[0], url:canonical.href, description, applicationCategory:'UtilitiesApplication', operatingSystem:'Any', isAccessibleForFree:true, publisher:{'@type':'Organization',name:'Sovrello',url:'https://sovrello.com/'} };
+const schema = { '@context':'https://schema.org', '@type':'SoftwareApplication', name:title.split(' | ')[0], url:canonical.href, description, applicationCategory:'UtilitiesApplication', operatingSystem:'Any', isAccessibleForFree:true, publisher:{'@type':'Organization',name:'Sovrello',url:'https://sovrello.com/'} };
 ---
 <!doctype html>
 <html lang="en"><head>
-    <meta name="google-site-verification" content="L8WBsYz8GZjJXY61IwSk_BSaEeLnuTdJjdor5MW-g6k" />
-<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#0b100e" /><meta name="description" content={description} />
-<link rel="canonical" href={canonical} /><meta property="og:type" content="website" />
-<meta property="og:site_name" content={brand} /><meta property="og:title" content={title} />
-<meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
-<meta name="twitter:card" content="summary" /><title>{title}</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0b100e" />
+<meta name="description" content={description} />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="application-name" content={brand} />
+<link rel="canonical" href={canonical} />
+<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:site_name" content={brand} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<title>{title}</title>
+<meta name="google-site-verification" content="L8WBsYz8GZjJXY61IwSk_BSaEeLnuTdJjdor5MW-g6k" />
 <script type="application/ld+json" set:html={JSON.stringify(schema)} />
 </head><body data-product={product?.key ?? 'home'} class:list={{ 'is-product': !!product, 'is-home': !product }}>
 <header class:list={['site-header', { 'product-header': !!product, 'home-header': !product }]}>
