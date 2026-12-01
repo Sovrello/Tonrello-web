@@ -28,6 +28,7 @@ class TonrelloEngine {
   private nightShelf: BiquadFilterNode | null = null;
   private spatialDryGain: GainNode | null = null;
   private spatialWetGain: GainNode | null = null;
+  private spatialWetConvolver: ConvolverNode | null = null;
   private masterGain: GainNode | null = null;
   private music: GenerativeMusic | null = null;
 
@@ -127,6 +128,7 @@ class TonrelloEngine {
       this.nightShelf = null;
       this.spatialDryGain = null;
       this.spatialWetGain = null;
+      this.spatialWetConvolver = null;
       this.masterGain = null;
       this.music = null;
       this.listenersSetup = false;
@@ -150,6 +152,9 @@ class TonrelloEngine {
 
     this.hoaNode?.disconnect();
     this.omnitone?.output.disconnect();
+    this.spatialDryGain?.disconnect();
+    this.spatialWetGain?.disconnect();
+    this.spatialWetConvolver?.disconnect();
 
     const hoa = new AudioWorkletNode(this.ctx, 'hoa3-encoder', {
       numberOfInputs: 1,
@@ -176,6 +181,7 @@ class TonrelloEngine {
     wetGain.gain.value = roomMix * 0.42;
     this.spatialDryGain = drySum;
     this.spatialWetGain = wetGain;
+    this.spatialWetConvolver = wetConv;
 
     drySum.connect(this.nightShelf);
     wetConv.connect(wetGain).connect(this.nightShelf);
