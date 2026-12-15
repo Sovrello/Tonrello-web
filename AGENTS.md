@@ -4,7 +4,7 @@
 
 - Sovrello is a static, browser-only product suite. There is no backend, API server, database, account system or payment flow.
 - Tonrello is the dedicated audio product. Do not move audio generation, noise generation, speech masking or spatial-audio features into unrelated utility products.
-- Keep all products in this repository and preserve the public URL structure under https://sovrello.com.
+- Keep all products in this repository and preserve the public URL structure under https://tonrello.pages.dev.
 
 ## Architecture
 

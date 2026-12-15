@@ -7,7 +7,11 @@ export default function SleepPlanner() {
   const [latency, setLatency] = useState(15);
 
   const suggestions = useMemo(() => {
-    const [hours, minutes] = wake.split(':').map(Number);
+    const match = /^(\d{2}):(\d{2})$/.exec(wake);
+    if (!match) return [];
+    const hours = Number(match[1]);
+    const minutes = Number(match[2]);
+    if (hours > 23 || minutes > 59) return [];
     const wakeMinutes = hours * 60 + minutes;
     return durations.map((duration) => {
       const bedtime = (wakeMinutes - Math.round(duration * 60) - latency + 1440) % 1440;
@@ -30,14 +34,18 @@ export default function SleepPlanner() {
           onChange={(event) => setLatency(Math.max(0, Math.min(120, Number(event.target.value) || 0)))} />
       </label>
       <h2>Suggested bedtimes by sleep duration</h2>
-      <div className="card-grid">
-        {suggestions.map(({ duration, time }) => (
-          <div className="product-card" key={duration}>
-            <strong style={{ fontSize: 28 }}>{time}</strong>
-            <p>{duration} hours of sleep</p>
-          </div>
-        ))}
-      </div>
+      {suggestions.length > 0 ? (
+        <div className="card-grid">
+          {suggestions.map(({ duration, time }) => (
+            <div className="product-card" key={duration}>
+              <strong style={{ fontSize: 28 }}>{time}</strong>
+              <p>{duration} hours of sleep</p>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="copy" role="status">Enter a valid wake-up time (HH:MM) to view bedtime estimates.</p>
+      )}
       <p className="copy">Estimates include your sleep-onset allowance. Sleep needs vary; this planner does not assume fixed 90-minute cycles.</p>
     </section>
   );

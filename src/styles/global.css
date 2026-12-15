@@ -47,10 +47,6 @@ button { -webkit-tap-highlight-color: transparent; }
   background: rgba(11, 16, 14, .82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
 }
 .wordmark { color: var(--accent); font-size: 12px; letter-spacing: .28em; font-weight: 800; text-decoration: none; white-space: nowrap; }
-.site-header nav { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 5px; color: var(--muted); font-size: 13px; }
-.site-header nav a { padding: 9px 12px; border-radius: 999px; text-decoration: none; transition: color .18s ease, background .18s ease; white-space: nowrap; }
-.site-header nav a:hover, .site-header nav a[aria-current="page"] { color: var(--text); background: rgba(255,255,255,.07); }
-.site-header nav a[aria-current="page"] { box-shadow: inset 0 0 0 1px var(--line); }
 .site-footer {
   max-width: 1160px; margin: 72px auto 0; padding: 25px 24px 34px;
   border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px;
@@ -145,9 +141,6 @@ label { color: var(--muted); font-size: 13px; }
 
 @media (max-width: 760px) {
   .site-header { position: relative; min-height: 0; align-items: flex-start; flex-direction: column; gap: 12px; padding: 18px 20px 14px; }
-  .site-header nav { width: 100%; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; padding: 0 0 5px; scrollbar-width: none; }
-  .site-header nav::-webkit-scrollbar { display: none; }
-  .site-header nav a { padding: 8px 10px; }
   .page { width: min(100% - 36px, 1040px); padding-top: 48px; }
   .site-footer { margin-top: 48px; padding-inline: 18px; }
 }
@@ -188,8 +181,6 @@ body[data-product="meditation"] .panel { background: radial-gradient(ellipse at 
 .is-product .product-card { background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 92%, white 8%), var(--bg-soft)); }
 .is-product .product-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: linear-gradient(145deg, var(--surface-raised), var(--bg-soft)); }
 .is-product .tool-button.secondary:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
-.is-product .back-link { display: inline-block; margin: 4px 0 22px; color: var(--muted); font-size: 12px; letter-spacing: .04em; }
-.is-product .back-link:hover { color: var(--accent); }
 @media (max-width:760px) {
   .site-header { min-height: 68px; align-items: center; flex-direction: row; padding: 0 20px; }
   .product-mark { font-size: 23px; }

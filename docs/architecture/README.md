@@ -6,7 +6,7 @@ Sovrello is the parent brand and product directory. Its independent browser tool
 
 ## Runtime model
 
-- Astro 6 generates static HTML and route output at build time.
+- Astro 7 generates static HTML and route output at build time.
 - React 19 is used selectively for interactive client-side islands.
 - TypeScript contains feature logic and browser integrations.
 - Web Audio API and AudioWorklet provide Tonrello's real-time audio runtime.

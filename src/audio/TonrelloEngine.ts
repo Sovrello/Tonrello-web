@@ -19,6 +19,7 @@ class TonrelloEngine {
   private hoaNode: AudioWorkletNode | null = null;
   private omnitone: OmnitoneRenderer | null = null;
   private hoaOrder: 1 | 3 = 3;
+  private spatialBuildSeq = 0;
 
   private merger: ChannelMergerNode | null = null;
   private natureGains: Partial<Record<NatureLayer, GainNode>> = {};
@@ -132,6 +133,7 @@ class TonrelloEngine {
       this.masterGain = null;
       this.music = null;
       this.listenersSetup = false;
+      this.spatialBuildSeq = 0;
       this.initPromise = null;
 
       if (failedContext && failedContext.state !== 'closed') {
@@ -149,6 +151,7 @@ class TonrelloEngine {
 
   private async buildSpatialRenderer(order: 1 | 3): Promise<void> {
     if (!this.ctx || !this.merger || !this.nightShelf) return;
+    const seq = ++this.spatialBuildSeq;
 
     this.hoaNode?.disconnect();
     this.omnitone?.output.disconnect();
@@ -188,6 +191,12 @@ class TonrelloEngine {
 
     try {
       const mod = await import('omnitone');
+      if (seq !== this.spatialBuildSeq || !this.ctx) {
+        hoa.disconnect();
+        drySum.disconnect();
+        wetGain.disconnect();
+        return;
+      }
       const Omnitone = 'default' in mod ? mod.default : mod;
       const renderer =
         order === 1
@@ -195,12 +204,25 @@ class TonrelloEngine {
           : Omnitone.createHOARenderer(this.ctx, { ambisonicOrder: 3 });
 
       await renderer.initialize();
+      if (seq !== this.spatialBuildSeq) {
+        renderer.output.disconnect();
+        hoa.disconnect();
+        drySum.disconnect();
+        wetGain.disconnect();
+        return;
+      }
       hoa.connect(renderer.input);
       renderer.output.connect(drySum);
       renderer.output.connect(wetConv);
       this.omnitone = renderer;
     } catch {
-      hoa.connect(drySum);
+      if (seq === this.spatialBuildSeq) {
+        hoa.connect(drySum);
+      } else {
+        hoa.disconnect();
+        drySum.disconnect();
+        wetGain.disconnect();
+      }
     }
   }
 
