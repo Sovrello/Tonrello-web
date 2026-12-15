@@ -1,28 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { runReducedMotionScope } from '../../lib/motion';
-
-const durations = [9, 8.5, 8, 7.5, 7];
+import { calculateBedtimes } from './calculateBedtimes';
 
 export default function SleepPlanner() {
   const [wake, setWake] = useState('07:00');
   const [latency, setLatency] = useState(15);
   const gridRef = useRef<HTMLDivElement>(null);
 
-  const suggestions = useMemo(() => {
-    const match = /^(\d{2}):(\d{2})$/.exec(wake);
-    if (!match) return [];
-    const hours = Number(match[1]);
-    const minutes = Number(match[2]);
-    if (hours > 23 || minutes > 59) return [];
-    const wakeMinutes = hours * 60 + minutes;
-    return durations.map((duration) => {
-      const bedtime = (wakeMinutes - Math.round(duration * 60) - latency + 1440) % 1440;
-      return {
-        duration,
-        time: `${String(Math.floor(bedtime / 60)).padStart(2, '0')}:${String(bedtime % 60).padStart(2, '0')}`,
-      };
-    });
-  }, [wake, latency]);
+  const suggestions = useMemo(() => calculateBedtimes(wake, latency), [wake, latency]);
 
   useEffect(() => {
     if (!gridRef.current || suggestions.length === 0) return;
