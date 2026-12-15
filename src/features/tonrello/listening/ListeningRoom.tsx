@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { audioEngine } from '../../../audio/engine/TonrelloAudioAdapter';
 import { createAmbientSnapshot } from './createAmbientSnapshot';
+import { pulseElement, runReducedMotionScope } from '../../../lib/motion';
 import type { EngineSnapshot, EntrainmentMode, NatureLayer } from '../../../audio/types';
 
 const natureLabels: Record<NatureLayer, string> = {
@@ -17,16 +18,29 @@ const scenes = {
   coast: { volume: 0.5, pink: 0, brown: 0, speech: 0, nature: { rain: 0, hearth: 0, wind: 0.24, coast: 0.48 }, music: true, musicLevel: 0.16, mode: 'off' as EntrainmentMode, nightSafe: false, motion: 0.72, room: 0.18 },
 };
 
-function LevelControl({ label, value, onChange, help }: {
+function RangeControl({
+  label,
+  value,
+  onChange,
+  help,
+  min = 0,
+  max = 1,
+  step = 0.01,
+  formatValue = (v: number) => `${Math.round(v * 100)}%`,
+}: {
   label: string;
   value: number;
   onChange: (value: number) => void;
   help?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+  formatValue?: (value: number) => string;
 }) {
   return (
     <label className="studio-control">
-      <span>{label}<output>{Math.round(value * 100)}%</output></span>
-      <input type="range" min="0" max="1" step="0.01" value={value}
+      <span>{label}<output>{formatValue(value)}</output></span>
+      <input type="range" min={min} max={max} step={step} value={value}
         onChange={(event) => onChange(Number(event.currentTarget.value))} />
       {help && <small>{help}</small>}
     </label>
@@ -60,6 +74,10 @@ export default function ListeningRoom() {
   const [spatialRotation, setSpatialRotation] = useState(0);
   const [spatialMotion, setSpatialMotion] = useState(0.45);
   const [roomMix, setRoomMix] = useState(0.28);
+
+  const rootRef = useRef<HTMLElement>(null);
+  const introRef = useRef<HTMLDivElement>(null);
+  const pulseDotRef = useRef<HTMLSpanElement>(null);
 
   const snapshot = useMemo<EngineSnapshot>(() => ({
     ...createAmbientSnapshot(volume),
@@ -95,6 +113,43 @@ export default function ListeningRoom() {
   }, []);
 
   useEffect(() => {
+    return runReducedMotionScope(rootRef.current, ({ gsap }) => {
+      const cards = rootRef.current?.querySelectorAll('.studio-card');
+      if (cards?.length) {
+        gsap.from(cards, {
+          y: 16,
+          opacity: 0,
+          duration: 0.5,
+          stagger: 0.06,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        });
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    return runReducedMotionScope(
+      rootRef.current,
+      ({ gsap }) => {
+        if (!pulseDotRef.current) return;
+        if (playing) {
+          gsap.fromTo(
+            pulseDotRef.current,
+            { scale: 0.9, opacity: 0.7 },
+            { scale: 1.45, opacity: 1, duration: 1.8, repeat: -1, yoyo: true, ease: 'sine.inOut', overwrite: 'auto' },
+          );
+        } else {
+          gsap.to(pulseDotRef.current, { scale: 1, opacity: 0.45, duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
+        }
+      },
+      ({ gsap }) => {
+        if (pulseDotRef.current) gsap.set(pulseDotRef.current, { scale: 1, opacity: playing ? 1 : 0.45 });
+      },
+    );
+  }, [playing]);
+
+  useEffect(() => {
     if (playing) audioEngine.applySnapshot(snapshot);
   }, [playing, snapshot]);
 
@@ -109,6 +164,7 @@ export default function ListeningRoom() {
       } else {
         await audioEngine.start(snapshot);
         setPlaying(true);
+        pulseElement(introRef.current, 1.012);
       }
     } catch (cause) {
       setPlaying(false);
@@ -135,11 +191,12 @@ export default function ListeningRoom() {
     setNightSafe(scene.nightSafe);
     setSpatialMotion(scene.motion);
     setRoomMix(scene.room);
+    pulseElement(introRef.current, 1.012);
   }
 
   return (
-    <section aria-labelledby="listening-room-title" className="studio">
-      <div className="studio-intro">
+    <section ref={rootRef} aria-labelledby="listening-room-title" className="studio">
+      <div ref={introRef} className="studio-intro">
         <p className="eyebrow">TONRELLO · ON-DEVICE AUDIO</p>
         <h2 id="listening-room-title">Build your listening environment.</h2>
         <p>Mix procedural sound layers, coloured noise and original generative tones. Audio is generated in your browser; playback begins only after you press start.</p>
@@ -147,9 +204,10 @@ export default function ListeningRoom() {
           <button type="button" onClick={togglePlayback} disabled={busy} aria-pressed={playing} className="tool-button">
             {busy ? 'Starting…' : playing ? 'Pause audio' : 'Start listening'}
           </button>
-          <LevelControl label="Master output" value={volume} onChange={setVolume} />
+          <RangeControl label="Master output" value={volume} onChange={setVolume} />
         </div>
-        <p className="copy" role={error ? 'alert' : 'status'} aria-live="polite">
+        <p className="copy studio-status-pill" role={error ? 'alert' : 'status'} aria-live="polite">
+          <span ref={pulseDotRef} className={`studio-pulse-dot${playing ? ' is-live' : ''}`} aria-hidden="true" />
           {error ? error : interrupted ? 'Audio was interrupted by the device. Press start to resume.' : playing ? 'Playing on this device.' : 'Playback stopped.'}
         </p>
       </div>
@@ -169,9 +227,9 @@ export default function ListeningRoom() {
         <section className="studio-card" aria-labelledby="noise-title">
           <h3 id="noise-title">Colored noise & speech masking</h3>
           <p>Noise is synthesized locally. Speech emphasis can add energy in the vocal-frequency region; it does not guarantee speech privacy or complete masking.</p>
-          <LevelControl label="Pink noise" value={pink} onChange={setPink} />
-          <LevelControl label="Brown noise" value={brown} onChange={setBrown} />
-          <LevelControl label="Speech-band emphasis" value={speechShield} onChange={setSpeechShield}
+          <RangeControl label="Pink noise" value={pink} onChange={setPink} />
+          <RangeControl label="Brown noise" value={brown} onChange={setBrown} />
+          <RangeControl label="Speech-band emphasis" value={speechShield} onChange={setSpeechShield}
             help="A spectral emphasis control, not a speech-removal filter." />
         </section>
 
@@ -179,7 +237,7 @@ export default function ListeningRoom() {
           <h3 id="nature-title">Nature layers</h3>
           <p>Blend continuously generated ambient textures.</p>
           {(Object.keys(natureLabels) as NatureLayer[]).map((layer) => (
-            <LevelControl key={layer} label={natureLabels[layer]} value={nature[layer]}
+            <RangeControl key={layer} label={natureLabels[layer]} value={nature[layer]}
               onChange={(value) => updateNature(layer, value)} />
           ))}
         </section>
@@ -188,7 +246,7 @@ export default function ListeningRoom() {
           <h3 id="music-title">Generative composition</h3>
           <label className="studio-toggle"><input type="checkbox" checked={musicEnabled}
             onChange={(event) => setMusicEnabled(event.currentTarget.checked)} /> Enable generative music</label>
-          <LevelControl label="Music level" value={musicLevel} onChange={setMusicLevel} />
+          <RangeControl label="Music level" value={musicLevel} onChange={setMusicLevel} />
           <label className="studio-control"><span>Scale</span>
             <select value={musicScale} onChange={(event) => setMusicScale(event.currentTarget.value as EngineSnapshot['musicScale'])}>
               <option value="pentatonic">Pentatonic</option><option value="hirajoshi">Hirajoshi</option>
@@ -210,13 +268,11 @@ export default function ListeningRoom() {
         <section className="studio-card" aria-labelledby="spatial-title">
           <h3 id="spatial-title">Spatial field & tone</h3>
           <p>Rotate the encoded sound field, adjust source motion and blend in a short diffuse room response. Spatial rendering is binaural when the decoder loads successfully.</p>
-          <label className="studio-control"><span>Sound-field rotation · {Math.round(spatialRotation)}°</span>
-            <input type="range" min="0" max="360" step="1" value={spatialRotation}
-              onChange={(event) => setSpatialRotation(Number(event.currentTarget.value))} />
-          </label>
-          <LevelControl label="Orbital movement" value={spatialMotion} onChange={setSpatialMotion}
+          <RangeControl label="Sound-field rotation" value={spatialRotation} min={0} max={360} step={1}
+            formatValue={(v) => `${Math.round(v)}°`} onChange={setSpatialRotation} />
+          <RangeControl label="Orbital movement" value={spatialMotion} onChange={setSpatialMotion}
             help="Controls the movement of wind and bowl layers around the listener." />
-          <LevelControl label="Room reflections" value={roomMix} onChange={setRoomMix}
+          <RangeControl label="Room reflections" value={roomMix} onChange={setRoomMix}
             help="Adds a short diffuse reflection tail; keep low for a more direct sound." />
           <label className="studio-control"><span>Entrainment mode</span>
             <select value={mode} onChange={(event) => setMode(event.currentTarget.value as EntrainmentMode)}>
@@ -224,11 +280,9 @@ export default function ListeningRoom() {
               <option value="isochronic">Isochronic pulse</option><option value="hybrid">Hybrid</option>
             </select>
           </label>
-          <LevelControl label="Tone level" value={entrainmentLevel} onChange={setEntrainmentLevel} />
-          <label className="studio-control"><span>Beat frequency · {beatHz.toFixed(1)} Hz</span>
-            <input type="range" min="0.5" max="40" step="0.5" value={beatHz}
-              onChange={(event) => setBeatHz(Number(event.currentTarget.value))} />
-          </label>
+          <RangeControl label="Tone level" value={entrainmentLevel} onChange={setEntrainmentLevel} />
+          <RangeControl label="Beat frequency" value={beatHz} min={0.5} max={40} step={0.5}
+            formatValue={(v) => `${v.toFixed(1)} Hz`} onChange={setBeatHz} />
           <label className="studio-toggle"><input type="checkbox" checked={nightSafe}
             onChange={(event) => setNightSafe(event.currentTarget.checked)} /> Reduced high frequencies</label>
           <label className="studio-toggle"><input type="checkbox" checked={ecoSpatial}

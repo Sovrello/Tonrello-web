@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { runReducedMotionScope } from '../../lib/motion';
 
 const durations = [9, 8.5, 8, 7.5, 7];
 
 export default function SleepPlanner() {
   const [wake, setWake] = useState('07:00');
   const [latency, setLatency] = useState(15);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   const suggestions = useMemo(() => {
     const match = /^(\d{2}):(\d{2})$/.exec(wake);
@@ -22,6 +24,23 @@ export default function SleepPlanner() {
     });
   }, [wake, latency]);
 
+  useEffect(() => {
+    if (!gridRef.current || suggestions.length === 0) return;
+    return runReducedMotionScope(gridRef.current, ({ gsap }) => {
+      const cards = gridRef.current?.querySelectorAll('.product-card');
+      if (!cards?.length) return;
+      gsap.from(cards, {
+        y: 10,
+        opacity: 0.35,
+        duration: 0.34,
+        stagger: 0.045,
+        ease: 'power2.out',
+        overwrite: 'auto',
+        clearProps: 'transform,opacity',
+      });
+    });
+  }, [wake, latency, suggestions.length]);
+
   return (
     <section className="panel">
       <label>
@@ -35,7 +54,7 @@ export default function SleepPlanner() {
       </label>
       <h2>Suggested bedtimes by sleep duration</h2>
       {suggestions.length > 0 ? (
-        <div className="card-grid">
+        <div ref={gridRef} className="card-grid">
           {suggestions.map(({ duration, time }) => (
             <div className="product-card" key={duration}>
               <strong style={{ fontSize: 28 }}>{time}</strong>

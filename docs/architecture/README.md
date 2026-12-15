@@ -43,7 +43,7 @@ Pages may import features and layouts. Features may import shared presentation c
 
 ## Client JavaScript policy
 
-Default to Astro-rendered HTML. Hydrate only genuinely interactive tools. Do not hydrate static copy, product directories or navigation. Load spatial-rendering dependencies and AudioWorklet modules only after listening intent, and preserve explicit user activation for audio startup.
+Default to Astro-rendered HTML. Hydrate React islands only for genuinely interactive tools. A lightweight, reduced-motion-safe GSAP animation script (`src/lib/motion.ts`) provides page-shell and island choreography without turning static pages into React islands. Load spatial-rendering dependencies and AudioWorklet modules only after listening intent, and preserve explicit user activation for audio startup.
 
 ## Audio constraints
 

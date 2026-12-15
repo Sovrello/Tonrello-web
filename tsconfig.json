@@ -21,6 +21,7 @@
     "src/features/**/*.ts",
     "src/features/**/*.tsx",
     "src/audio/**/*.ts",
+    "src/lib/**/*.ts",
     "src/types/**/*.d.ts"
   ],
   "exclude": ["dist", "node_modules", "legacy"]

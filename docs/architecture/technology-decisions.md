@@ -10,6 +10,7 @@
 | Audio | Web Audio API + AudioWorklet | Low-level DSP and real-time scheduling |
 | Spatial audio | Omnitone 2 | Existing HOA/binaural integration; preserve pending device validation |
 | State | Local React state | Avoid unnecessary global state and remote persistence |
+| Motion | GSAP 3.15 | Site-wide page choreography and island visualizers with reduced-motion guards |
 | Tests | Astro check, TypeScript, Vitest | Static validation and unit regression coverage |
 | Hosting | Cloudflare Pages | Static asset hosting |
 
@@ -23,7 +24,7 @@
 
 ## Performance constraints
 
-- Keep static routes free of client framework bundles.
+- Keep static routes free of React hydration bundles (only the shared GSAP motion module runs site-wide).
 - Hydrate only interactive islands.
 - Load audio worklets after explicit playback intent.
 - Lazy-load spatial rendering when needed.
