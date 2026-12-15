@@ -39,7 +39,7 @@ export class GenerativeMusic {
   private readonly motif = [0, 2, 1, 3, 2, 4, 1, 0];
 
   private config: MusicConfig = {
-    enabled: true,
+    enabled: false,
     level: 0.4,
     scale: 'hirajoshi',
     pace: 'balanced',
@@ -49,7 +49,7 @@ export class GenerativeMusic {
     carrierHz: 200,
   };
 
-  constructor(ctx: AudioContext, merger: ChannelMergerNode) {
+  constructor(ctx: AudioContext, merger: ChannelMergerNode, cueDestination?: AudioNode) {
     this.ctx = ctx;
     this.padL = ctx.createGain();
     this.padR = ctx.createGain();
@@ -63,7 +63,11 @@ export class GenerativeMusic {
     this.padL.connect(merger, 0, 4);
     this.padR.connect(merger, 0, 5);
     this.pluckOut.connect(merger, 0, 6);
-    this.cueOut.connect(merger, 0, 7);
+    if (cueDestination) {
+      this.cueOut.connect(cueDestination);
+    } else {
+      this.cueOut.connect(merger, 0, 7);
+    }
   }
 
   private getRootHz(): number {
@@ -74,6 +78,7 @@ export class GenerativeMusic {
   }
 
   public update(partial: Partial<MusicConfig>): void {
+    const wasEnabled = this.config.enabled;
     Object.assign(this.config, partial);
     const now = this.ctx.currentTime;
     const gain = this.config.enabled ? Math.max(0, Math.min(1, this.config.level)) : 0;
@@ -82,15 +87,21 @@ export class GenerativeMusic {
     this.padR.gain.setTargetAtTime(gain, now, 0.22);
     this.pluckOut.gain.setTargetAtTime(gain, now, 0.22);
 
-    if (this.config.enabled && this.timerId === null) {
-      this.start();
-    } else if (!this.config.enabled && this.timerId !== null) {
+    if (this.config.enabled) {
+      if (this.timerId === null) {
+        this.start();
+      } else if (!wasEnabled) {
+        this.nextEventTime = now + 0.15;
+        this.nextBowlTime = now + 4.0;
+        this.padActiveUntil = 0;
+      }
+    } else if (this.timerId !== null) {
       this.stop();
     }
   }
 
   public start(): void {
-    if (this.timerId !== null) return;
+    if (!this.config.enabled || this.timerId !== null) return;
     const now = this.ctx.currentTime;
     this.nextEventTime = now + 0.15;
     this.nextBowlTime = now + 4.0;

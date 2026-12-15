@@ -31,6 +31,7 @@ class TonrelloEngine {
   private spatialWetGain: GainNode | null = null;
   private spatialWetConvolver: ConvolverNode | null = null;
   private masterGain: GainNode | null = null;
+  private cueGain: GainNode | null = null;
   private music: GenerativeMusic | null = null;
 
   private wakeLock: WakeLockSentinel | null = null;
@@ -91,6 +92,11 @@ class TonrelloEngine {
 
       shelf.connect(limiter).connect(master).connect(ctx.destination);
 
+      const cue = ctx.createGain();
+      cue.gain.value = 0.8;
+      cue.connect(ctx.destination);
+      this.cueGain = cue;
+
       const synth = new AudioWorkletNode(ctx, 'tonrello-synth', {
         numberOfInputs: 0,
         numberOfOutputs: 2,
@@ -113,7 +119,7 @@ class TonrelloEngine {
         procGain.connect(merger, 0, NATURE_META[layer].mergerCh);
       });
 
-      this.music = new GenerativeMusic(ctx, merger);
+      this.music = new GenerativeMusic(ctx, merger, cue);
       this.hoaOrder = ecoSpatial ? 1 : 3;
       await this.buildSpatialRenderer(this.hoaOrder);
       this.setupLifecycleListeners();
@@ -131,6 +137,7 @@ class TonrelloEngine {
       this.spatialWetGain = null;
       this.spatialWetConvolver = null;
       this.masterGain = null;
+      this.cueGain = null;
       this.music = null;
       this.listenersSetup = false;
       this.spatialBuildSeq = 0;
@@ -152,6 +159,12 @@ class TonrelloEngine {
   private async buildSpatialRenderer(order: 1 | 3): Promise<void> {
     if (!this.ctx || !this.merger || !this.nightShelf) return;
     const seq = ++this.spatialBuildSeq;
+
+    try {
+      this.merger.disconnect();
+    } catch {
+      // No outgoing merger connections yet.
+    }
 
     this.hoaNode?.disconnect();
     this.omnitone?.output.disconnect();
@@ -282,7 +295,6 @@ class TonrelloEngine {
     this.applySnapshot(snapshot);
     const targetGain = snapshot.muted ? 0 : snapshot.masterVolume;
     this.masterGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.2);
-    this.music?.start();
 
     this.updateMediaSession(true);
     void this.acquireWakeLock();
@@ -323,6 +335,13 @@ class TonrelloEngine {
     if (this.masterGain && this.running) {
       const target = s.muted ? 0 : s.masterVolume;
       this.masterGain.gain.setTargetAtTime(target, now, 0.12);
+    }
+    if (this.cueGain) {
+      this.cueGain.gain.setTargetAtTime(
+        s.muted ? 0 : Math.max(0.25, s.masterVolume),
+        now,
+        0.05,
+      );
     }
 
     if (this.nightShelf) {
@@ -386,13 +405,9 @@ class TonrelloEngine {
   private async runCue(cb: () => void): Promise<void> {
     this.cancelPendingSuspend();
     await this.ensureInitialized(this.lastSnapshot?.ecoSpatial ?? false);
-    if (!this.ctx || !this.masterGain) return;
+    if (!this.ctx) return;
     if (this.ctx.state !== 'running') {
       await this.ctx.resume();
-    }
-    if (!this.running && !this.lastSnapshot?.muted) {
-      const vol = Math.max(0.4, this.lastSnapshot?.masterVolume ?? 0.72);
-      this.masterGain.gain.setTargetAtTime(vol, this.ctx.currentTime, 0.04);
     }
     cb();
   }
